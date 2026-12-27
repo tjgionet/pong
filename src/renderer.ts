@@ -1,4 +1,4 @@
-import { createInitialState } from './game.ts';
+import { createInitialState, type GameState } from './game.ts';
 
 export function initRenderer(canvasId: string): void {
   const canvas = document.createElement('canvas');
@@ -10,32 +10,55 @@ export function initRenderer(canvasId: string): void {
   canvas.style.background = '#000';
   document.body.appendChild(canvas);
 
-  const state = createInitialState(canvas.width, canvas.height);
+  const state: GameState = createInitialState(canvas.width, canvas.height);
   const ctx = canvas.getContext('2d');
   if (!ctx) return;
 
-  // Draw computer bumper (top)
-  ctx.fillStyle = '#fff';
-  ctx.fillRect(
-    state.computerBumper.x,
-    state.computerBumper.y,
-    state.computerBumper.width,
-    state.computerBumper.height
-  );
+  const step = 20;
 
-  // Draw player bumper (bottom)
-  ctx.fillStyle = '#fff';
-  ctx.fillRect(
-    state.playerBumper.x,
-    state.playerBumper.y,
-    state.playerBumper.width,
-    state.playerBumper.height
-  );
+  function draw(): void {
+    if (!ctx) return;
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-  // Expose positions via data attributes for the test harness
-  canvas.setAttribute('data-player-bumper-y', String(state.playerBumper.y));
-  canvas.setAttribute('data-player-bumper-h', String(state.playerBumper.height));
-  canvas.setAttribute('data-computer-bumper-y', String(state.computerBumper.y));
-  canvas.setAttribute('data-computer-bumper-h', String(state.computerBumper.height));
-  canvas.setAttribute('data-canvas-h', String(state.canvasHeight));
+    // Draw computer bumper (top)
+    ctx.fillStyle = '#fff';
+    ctx.fillRect(
+      state.computerBumper.x,
+      state.computerBumper.y,
+      state.computerBumper.width,
+      state.computerBumper.height
+    );
+
+    // Draw player bumper (bottom)
+    ctx.fillStyle = '#fff';
+    ctx.fillRect(
+      state.playerBumper.x,
+      state.playerBumper.y,
+      state.playerBumper.width,
+      state.playerBumper.height
+    );
+
+    // Expose positions via data attributes for the test harness
+    canvas.setAttribute('data-player-bumper-x', String(state.playerBumper.x));
+    canvas.setAttribute('data-player-bumper-y', String(state.playerBumper.y));
+    canvas.setAttribute('data-player-bumper-h', String(state.playerBumper.height));
+    canvas.setAttribute('data-computer-bumper-y', String(state.computerBumper.y));
+    canvas.setAttribute('data-computer-bumper-h', String(state.computerBumper.height));
+    canvas.setAttribute('data-canvas-h', String(state.canvasHeight));
+  }
+
+  draw();
+
+  window.addEventListener('keydown', (e: KeyboardEvent) => {
+    if (e.code === 'ArrowLeft' || e.code === 'KeyA') {
+      state.playerBumper.x = Math.max(0, state.playerBumper.x - step);
+      draw();
+    } else if (e.code === 'ArrowRight' || e.code === 'KeyD') {
+      state.playerBumper.x = Math.min(
+        state.canvasWidth - state.playerBumper.width,
+        state.playerBumper.x + step
+      );
+      draw();
+    }
+  });
 }
