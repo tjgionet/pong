@@ -51,8 +51,8 @@ Requires: J-2. Anchors: `src/`.
 ### J-5 Ball initialisation: starts at top of play area and travels downward
 Requires: J-2. Anchors: `src/`.
 
-- At game start the ball is positioned at the top of the play area and its initial velocity has a downward (positive-y) component [subject: ball initial state top position downward velocity; serves 3]
-- After a life is lost and no ball remains in play, a new ball is positioned at the top of the play area and its initial velocity has a downward (positive-y) component, matching the game-start behaviour [subject: ball reset after life lost top position downward velocity; serves 3, 11]
+- At the start of each game the ball is at the top of the play area and moves straight down, slowly, at the starting speed [subject: ball initial state top position downward velocity; serves 3]
+- After a life is lost and no ball remains in play, a new ball starts at the top of the play area and moves straight down at the speed the last ball had when it was lost [subject: ball reset after life lost top position downward velocity; serves 3, 11]
 
 ### J-6 Ball bounce off player bumper with angle determined by hit position
 Requires: J-5. Anchors: `src/`.
