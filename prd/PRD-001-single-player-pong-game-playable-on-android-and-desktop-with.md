@@ -30,12 +30,12 @@ Requires: none. Anchors: `package.json`, `tsconfig.json`, `playwright.config.ts`
 - No file in any commit contains an access key, token, or private key (ER-001) [subject: secrets none committed; serves 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14]
 
 ### J-2 Render play area with player bumper at bottom and computer bumper at top
-Requires: J-1. Anchors: `src/game.ts`, `src/renderer.ts`, `tests/render.spec.ts`.
+Requires: J-1. Anchors: `src/`.
 
 - On page load a canvas or equivalent play area is visible, the player's bumper is rendered at the bottom of the play area, and the computer's bumper is rendered at the top of the play area [subject: bumper initial position player at bottom computer at top; serves 3, 5]
 
 ### J-3 Player bumper input: desktop arrow keys and A/D
-Requires: J-2. Anchors: `src/input.ts`, `tests/desktop-input.spec.ts`.
+Requires: J-2. Anchors: `src/`.
 
 - Pressing the left-arrow key moves the player's bumper to the left [subject: desktop arrow key input left arrow moves bumper left; serves 2]
 - Pressing the right-arrow key moves the player's bumper to the right [subject: desktop arrow key input right arrow moves bumper right; serves 2]
@@ -43,19 +43,19 @@ Requires: J-2. Anchors: `src/input.ts`, `tests/desktop-input.spec.ts`.
 - Pressing the D key moves the player's bumper to the right [subject: desktop ad key input d moves bumper right; serves 2]
 
 ### J-4 Player bumper input: Android finger drag
-Requires: J-2. Anchors: `src/input.ts`, `tests/touch-input.spec.ts`.
+Requires: J-2. Anchors: `src/`.
 
 - On a touch-capable viewport, dragging a finger to the left moves the player's bumper to the left [subject: android touch input drag left moves bumper left; serves 1]
 - On a touch-capable viewport, dragging a finger to the right moves the player's bumper to the right [subject: android touch input drag right moves bumper right; serves 1]
 
 ### J-5 Ball initialisation: starts at top of play area and travels downward
-Requires: J-2. Anchors: `src/ball.ts`, `tests/ball-init.spec.ts`.
+Requires: J-2. Anchors: `src/`.
 
 - At game start the ball is positioned at the top of the play area and its initial velocity has a downward (positive-y) component [subject: ball initial state top position downward velocity; serves 3]
 - After a life is lost and no ball remains in play, a new ball is positioned at the top of the play area and its initial velocity has a downward (positive-y) component, matching the game-start behaviour [subject: ball reset after life lost top position downward velocity; serves 3, 11]
 
 ### J-6 Ball bounce off player bumper with angle determined by hit position
-Requires: J-5. Anchors: `src/ball.ts`, `src/physics.ts`, `tests/ball-bounce.spec.ts`.
+Requires: J-5. Anchors: `src/`.
 
 - When the ball hits the player's bumper at the centre, the ball returns straight back at 0° offset from straight back [subject: player bumper bounce centre hit returns at 0 degrees; serves 4]
 - When the ball hits the player's bumper at the leftmost edge, the ball returns at 70° to the left of straight back [subject: player bumper bounce left-edge hit returns at 70 degrees; serves 4]
@@ -64,21 +64,21 @@ Requires: J-5. Anchors: `src/ball.ts`, `src/physics.ts`, `tests/ball-bounce.spec
 - When the ball hits the player's bumper at the point halfway between the centre and the right edge (25% offset from centre), the ball returns at 35° to the right of straight back [subject: player bumper bounce halfway-to-right-edge hit returns at 35; serves 4]
 
 ### J-7 Computer bumper always returns every ball
-Requires: J-5. Anchors: `src/computer.ts`, `tests/computer-bumper.spec.ts`.
+Requires: J-5. Anchors: `src/`.
 
 - On every game tick when exactly one ball is in play, the computer's bumper moves so that it is aligned with that ball and the ball does not pass the top boundary [subject: computer bumper ai tracks single ball without missing; serves 5]
 - On every game tick when two balls are in play, the computer's bumper moves so that it is aligned with the ball whose y-position is closest to the top of the play area and no ball passes the top boundary [subject: computer bumper ai tracks closest-to-top ball when two in; serves 5]
 - When two balls are equidistant from the top of the play area, the computer's bumper tracks either one of the two balls and returns both balls without either passing the top boundary [subject: computer bumper ai tie-break tracks either ball and returns; serves 5]
 
 ### J-8 Ball and computer bumper speed increase steadily over 2 minutes
-Requires: J-5, J-7. Anchors: `src/ball.ts`, `src/computer.ts`, `src/speed.ts`, `tests/speed-ramp.spec.ts`.
+Requires: J-5, J-7. Anchors: `src/`.
 
 - The ball's speed increases continuously and monotonically from game start until 2 minutes have elapsed, and does not increase after 2 minutes [subject: ball speed increases steadily up to 2 minutes; serves 6]
 - The computer bumper's movement speed increases continuously and monotonically from game start until 2 minutes have elapsed, and does not increase after 2 minutes [subject: computer bumper speed increases steadily up to 2 minutes; serves 7]
 - When a ball splits into two balls, each of the two balls continues to follow the same shared speed ramp as if no split had occurred, and neither ball begins a new independent acceleration baseline from the moment of the split [subject: ball speed after split split balls share the global speed; serves 6]
 
 ### J-9 Lives system: 3 lives, lose one per ball past bumper, game ends on third loss
-Requires: J-5. Anchors: `src/lives.ts`, `src/game.ts`, `tests/lives.spec.ts`.
+Requires: J-5. Anchors: `src/`.
 
 - The player starts each game with exactly 3 lives [subject: lives starts at 3; serves 11]
 - Each time a ball passes the player's bumper exactly one life is deducted [subject: lives one lost per ball past bumper; serves 11]
@@ -89,7 +89,7 @@ Requires: J-5. Anchors: `src/lives.ts`, `src/game.ts`, `tests/lives.spec.ts`.
 - When the game ends due to the third life being lost, all balls currently in play are removed from the play area [subject: game over all balls removed on immediate game end; serves 12]
 
 ### J-10 Score: number of whole seconds survived, displayed on game end
-Requires: J-9. Anchors: `src/score.ts`, `src/ui.ts`, `tests/score.spec.ts`.
+Requires: J-9. Anchors: `src/`.
 
 - The score is calculated as the number of whole seconds elapsed since game start at the moment the game ends [subject: score calculation whole seconds survived; serves 14]
 - The score value is frozen at the moment the game ends and does not change while the end screen is displayed [subject: score frozen does not tick during end screen; serves 14]
@@ -97,7 +97,7 @@ Requires: J-9. Anchors: `src/score.ts`, `src/ui.ts`, `tests/score.spec.ts`.
 - The score is displayed to the player when the game ends due to surviving 2 full minutes [subject: score display shown on 2-minute survival; serves 13]
 
 ### J-11 Win condition: surviving 2 full minutes ends game with fireworks
-Requires: J-9, J-10. Anchors: `src/game.ts`, `src/ui.ts`, `tests/win-loss.spec.ts`.
+Requires: J-9, J-10. Anchors: `src/`.
 
 - When the game timer reaches exactly 120 seconds without the player having lost all lives, the game ends and a fireworks animation is displayed [subject: win condition fireworks on 2-minute survival; serves 13]
 - The game does not end due to the timer before 120 seconds have elapsed when the player still has at least one life remaining [subject: win condition game does not end prematurely before 120 s; serves 13]
@@ -105,14 +105,14 @@ Requires: J-9, J-10. Anchors: `src/game.ts`, `src/ui.ts`, `tests/win-loss.spec.t
 - The end screen (shown after the game ends, with fireworks following a win) displays a Play Again button that, when activated, starts a new game [subject: end screen play again button starts new game; serves 13, 12]
 
 ### J-12 Obstacles: appear at 30s, 60s, 90s and persist until game ends
-Requires: J-9. Anchors: `src/obstacle.ts`, `src/game.ts`, `tests/obstacles.spec.ts`.
+Requires: J-9. Anchors: `src/`.
 
 - An obstacle appears in the play area at 30 seconds, another at 60 seconds, and another at 90 seconds after game start [subject: obstacles appear at 30s 60s 90s; serves 8]
 - Each obstacle remains visible and active from the moment it appears until the game ends [subject: obstacles persist until game ends; serves 8]
 - Each obstacle is placed at one of three fixed positions that never overlap each other, the player's bumper, or the computer's bumper, ensuring a valid non-overlapping position is always available when each obstacle appears [subject: obstacles fixed non-overlapping placement always succeeds; serves 8]
 
 ### J-13 Obstacle collision effects: random direction, speed-up, and ball split (90s+)
-Requires: J-12. Anchors: `src/obstacle.ts`, `src/ball.ts`, `tests/obstacle-effects.spec.ts`.
+Requires: J-12. Anchors: `src/`.
 
 - When a ball hits an obstacle before 90 seconds have elapsed, a ball split does not occur [subject: obstacle hit before 90s split excluded; serves 9]
 - When a ball hits an obstacle before 90 seconds have elapsed, the ball can move in a random direction as one possible outcome [subject: obstacle hit before 90s random direction is a reachable; serves 9]
