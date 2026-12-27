@@ -4,7 +4,7 @@
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, existsSync } from 'node:fs';
+import { readFileSync, existsSync, readdirSync, statSync } from 'node:fs';
 import { resolve, join } from 'node:path';
 
 const root = resolve('.');
@@ -130,7 +130,6 @@ test('no secrets (access keys, tokens, private keys) in repository files [J-1#4]
   // Also scan src/ if it exists
   const srcDir = join(root, 'src');
   if (existsSync(srcDir)) {
-    const { readdirSync, statSync } = await import('node:fs') as never as typeof import('node:fs');
     // Inline a simple recursive scan limited to text files
     function scanDir(dir: string): void {
       for (const entry of readdirSync(dir)) {
