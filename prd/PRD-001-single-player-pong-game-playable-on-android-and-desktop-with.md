@@ -52,6 +52,7 @@ Requires: J-2. Anchors: `src/input.ts`, `tests/touch-input.spec.ts`.
 Requires: J-2. Anchors: `src/ball.ts`, `tests/ball-init.spec.ts`.
 
 - At game start the ball is positioned at the top of the play area and its initial velocity has a downward (positive-y) component [ball initial state: top position, downward velocity; serves 3]
+- After a life is lost and no ball remains in play, a new ball is positioned at the top of the play area and its initial velocity has a downward (positive-y) component, matching the game-start behaviour [ball reset after life lost: top position, downward velocity; serves 3, 11]
 
 ### J-6 Ball bounce off player bumper with angle determined by hit position
 Requires: J-5. Anchors: `src/ball.ts`, `src/physics.ts`, `tests/ball-bounce.spec.ts`.
@@ -59,13 +60,15 @@ Requires: J-5. Anchors: `src/ball.ts`, `src/physics.ts`, `tests/ball-bounce.spec
 - When the ball hits the player's bumper at the centre, the ball returns straight back at 0° offset from straight back [player bumper bounce: centre hit returns at 0°; serves 4]
 - When the ball hits the player's bumper at the leftmost edge, the ball returns at 70° to the left of straight back [player bumper bounce: left-edge hit returns at 70° left; serves 4]
 - When the ball hits the player's bumper at the rightmost edge, the ball returns at 70° to the right of straight back [player bumper bounce: right-edge hit returns at 70° right; serves 4]
-- When the ball hits the player's bumper at an intermediate position between the centre and an edge, the return angle is proportionally between 0° and 70° in the corresponding direction [player bumper bounce: intermediate hit returns proportional angle; serves 4]
+- When the ball hits the player's bumper at the point halfway between the centre and the left edge (25% offset from centre), the ball returns at 35° to the left of straight back [player bumper bounce: halfway-to-left-edge hit returns at 35° left; serves 4]
+- When the ball hits the player's bumper at the point halfway between the centre and the right edge (25% offset from centre), the ball returns at 35° to the right of straight back [player bumper bounce: halfway-to-right-edge hit returns at 35° right; serves 4]
 
 ### J-7 Computer bumper always returns every ball
 Requires: J-5. Anchors: `src/computer.ts`, `tests/computer-bumper.spec.ts`.
 
 - On every game tick when exactly one ball is in play, the computer's bumper moves so that it is aligned with that ball and the ball does not pass the top boundary [computer bumper ai: tracks single ball without missing; serves 5]
 - On every game tick when two balls are in play, the computer's bumper moves so that it is aligned with the ball whose y-position is closest to the top of the play area and no ball passes the top boundary [computer bumper ai: tracks closest-to-top ball when two in play; serves 5]
+- When two balls are equidistant from the top of the play area, the computer's bumper tracks either one of the two balls and returns both balls without either passing the top boundary [computer bumper ai: tie-break tracks either ball and returns both; serves 5]
 
 ### J-8 Ball and computer bumper speed increase steadily over 2 minutes
 Requires: J-5, J-7. Anchors: `src/ball.ts`, `src/computer.ts`, `src/speed.ts`, `tests/speed-ramp.spec.ts`.
@@ -79,14 +82,17 @@ Requires: J-5. Anchors: `src/lives.ts`, `src/game.ts`, `tests/lives.spec.ts`.
 
 - The player starts each game with exactly 3 lives [lives: starts at 3; serves 11]
 - Each time a ball passes the player's bumper exactly one life is deducted [lives: one lost per ball past bumper; serves 11]
-- When two balls pass the player's bumper on the same game tick, exactly two lives are deducted in total (one per ball) [lives: two deducted when two balls lost simultaneously; serves 11]
-- When the third life is lost the game ends immediately (no further play input is accepted) [game over: ends immediately on third life lost; serves 12]
-- When the game ends immediately due to the third life being lost, all balls currently in play are removed from the play area [game over: all balls removed on immediate game end; serves 12]
+- When two balls pass the player's bumper on the same game tick and the player still has more than two lives remaining, exactly two lives are deducted in total and the game continues [lives: two deducted simultaneously when lives remain; serves 11]
+- When two balls pass the player's bumper on the same game tick and the player has exactly two lives remaining, exactly two lives are deducted, the life count reaches zero, and the game ends immediately [lives: simultaneous two-ball loss triggers game end when two lives remain; serves 11, 12]
+- The life count never goes below zero regardless of how many balls pass the bumper on a single tick [lives: never below zero; serves 11]
+- When the third life is lost the game ends immediately: no further player input is accepted, all balls stop moving, obstacles stop, and the game timer and score stop incrementing [game over: all game activity halts immediately on third life lost; serves 12]
+- When the game ends due to the third life being lost, all balls currently in play are removed from the play area [game over: all balls removed on immediate game end; serves 12]
 
 ### J-10 Score: number of whole seconds survived, displayed on game end
 Requires: J-9. Anchors: `src/score.ts`, `src/ui.ts`, `tests/score.spec.ts`.
 
 - The score is calculated as the number of whole seconds elapsed since game start at the moment the game ends [score calculation: whole seconds survived; serves 14]
+- The score value is frozen at the moment the game ends and does not change while the end screen is displayed [score frozen: does not tick during end screen; serves 14]
 - The score is displayed to the player when the game ends due to losing all 3 lives [score display: shown on loss; serves 12]
 - The score is displayed to the player when the game ends due to surviving 2 full minutes [score display: shown on 2-minute survival; serves 13]
 
@@ -96,19 +102,26 @@ Requires: J-9, J-10. Anchors: `src/game.ts`, `src/ui.ts`, `tests/win-loss.spec.t
 - When the game timer reaches exactly 120 seconds without the player having lost all lives, the game ends and a fireworks animation is displayed [win condition: fireworks on 2-minute survival; serves 13]
 - The game does not end due to the timer before 120 seconds have elapsed when the player still has at least one life remaining [win condition: game does not end prematurely before 120 s; serves 13]
 - No fireworks animation is shown when the game ends due to the player losing all 3 lives [loss condition: no fireworks on third life lost; serves 12]
+- The end screen (shown after the game ends, with fireworks following a win) displays a Play Again button that, when activated, starts a new game [end screen: Play Again button starts new game; serves 13, 12]
 
 ### J-12 Obstacles: appear at 30s, 60s, 90s and persist until game ends
 Requires: J-9. Anchors: `src/obstacle.ts`, `src/game.ts`, `tests/obstacles.spec.ts`.
 
 - An obstacle appears in the play area at 30 seconds, another at 60 seconds, and another at 90 seconds after game start [obstacles: appear at 30s 60s 90s; serves 8]
 - Each obstacle remains visible and active from the moment it appears until the game ends [obstacles: persist until game ends; serves 8]
-- Each obstacle is placed at a position that does not overlap any other obstacle already in the play area and does not overlap the player's bumper or the computer's bumper at the moment it appears [obstacles: non-overlapping placement; serves 8]
+- Each obstacle is placed at one of three fixed positions that never overlap each other, the player's bumper, or the computer's bumper, ensuring a valid non-overlapping position is always available when each obstacle appears [obstacles: fixed non-overlapping placement always succeeds; serves 8]
 
 ### J-13 Obstacle collision effects: random direction, speed-up, and ball split (90s+)
 Requires: J-12. Anchors: `src/obstacle.ts`, `src/ball.ts`, `tests/obstacle-effects.spec.ts`.
 
-- When a ball hits an obstacle before 90 seconds have elapsed, the outcome is either the ball moving in a random direction or the ball speeding up, and a ball split does not occur [obstacle hit before 90s: random direction or speed-up only; serves 9]
-- When a ball hits an obstacle at or after 90 seconds and fewer than 2 balls are currently in play, the outcome is one of: the ball moving in a random direction, the ball speeding up, or the ball splitting into two balls [obstacle hit at 90s+ with fewer than 2 balls: random direction, speed-up, or split; serves 9]
-- A collision at the boundary of exactly 90 seconds (i.e. game elapsed time is strictly less than 90 seconds at the moment of impact) does not produce a ball split [obstacle hit boundary: split not triggered before elapsed time reaches 90s; serves 9]
-- When a ball hits an obstacle at or after 90 seconds and 2 balls are already in play, a ball split does not occur and the outcome is instead either the ball moving in a random direction or the ball speeding up [obstacle hit at 90s+ with 2 balls: split suppressed, falls back to random direction or speed-up; serves 9, 10]
+- When a ball hits an obstacle before 90 seconds have elapsed, a ball split does not occur [obstacle hit before 90s: split excluded; serves 9]
+- When a ball hits an obstacle before 90 seconds have elapsed, the ball can move in a random direction as one possible outcome [obstacle hit before 90s: random direction is a reachable outcome; serves 9]
+- When a ball hits an obstacle before 90 seconds have elapsed, the ball can speed up as one possible outcome [obstacle hit before 90s: speed-up is a reachable outcome; serves 9]
+- When a ball hits an obstacle at or after 90 seconds and fewer than 2 balls are currently in play, the ball can move in a random direction as one possible outcome [obstacle hit at 90s+ with fewer than 2 balls: random direction is reachable; serves 9]
+- When a ball hits an obstacle at or after 90 seconds and fewer than 2 balls are currently in play, the ball can speed up as one possible outcome [obstacle hit at 90s+ with fewer than 2 balls: speed-up is reachable; serves 9]
+- When a ball hits an obstacle at or after 90 seconds and fewer than 2 balls are currently in play, the ball can split into two balls as one possible outcome [obstacle hit at 90s+ with fewer than 2 balls: split is reachable; serves 9]
+- A collision where game elapsed time is strictly less than 90 seconds at the moment of impact does not produce a ball split [obstacle hit boundary: split not triggered before elapsed time reaches 90s; serves 9]
+- When a ball hits an obstacle at or after 90 seconds and 2 balls are already in play, a ball split does not occur [obstacle hit at 90s+ with 2 balls: split suppressed; serves 9, 10]
+- When a ball hits an obstacle at or after 90 seconds and 2 balls are already in play, the ball can move in a random direction as one possible fallback outcome [obstacle hit at 90s+ with 2 balls: random direction fallback is reachable; serves 9, 10]
+- When a ball hits an obstacle at or after 90 seconds and 2 balls are already in play, the ball can speed up as one possible fallback outcome [obstacle hit at 90s+ with 2 balls: speed-up fallback is reachable; serves 9, 10]
 - There are never more than 2 balls in play at the same time regardless of how many obstacle hits occur [ball count cap: never more than 2; serves 10]
