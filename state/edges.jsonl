@@ -69,3 +69,4 @@
 {"op":"edge","edge":{"src":"462394be-12c3-4e40-90a8-04417d396f61","dst":"J-13#2","kind":"challenges"}}
 {"op":"edge","edge":{"src":"0b7fed78-675e-46a0-857e-ef04bdc38e29","dst":"J-13#6","kind":"challenges"}}
 {"op":"edge","edge":{"src":"tests/J-2/render.spec.ts","dst":"J-2","kind":"proves"}}
+{"op":"edge","edge":{"src":"tests/J-3/input.spec.ts","dst":"J-3","kind":"proves"}}
