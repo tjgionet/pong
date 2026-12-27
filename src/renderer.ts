@@ -49,6 +49,7 @@ export function initRenderer(canvasId: string): void {
 
   draw();
 
+  // Keyboard input
   window.addEventListener('keydown', (e: KeyboardEvent) => {
     if (e.code === 'ArrowLeft' || e.code === 'KeyA') {
       state.playerBumper.x = Math.max(0, state.playerBumper.x - step);
@@ -60,5 +61,35 @@ export function initRenderer(canvasId: string): void {
       );
       draw();
     }
+  });
+
+  // Touch input: track touchstart X, then on touchmove move bumper by delta
+  let touchStartX: number | null = null;
+
+  canvas.addEventListener('touchstart', (e: TouchEvent) => {
+    e.preventDefault();
+    if (e.changedTouches.length > 0) {
+      touchStartX = e.changedTouches[0].clientX;
+    }
+  }, { passive: false });
+
+  canvas.addEventListener('touchmove', (e: TouchEvent) => {
+    e.preventDefault();
+    if (touchStartX === null || e.changedTouches.length === 0) return;
+    const currentX = e.changedTouches[0].clientX;
+    const delta = currentX - touchStartX;
+    touchStartX = currentX;
+    state.playerBumper.x = Math.max(
+      0,
+      Math.min(
+        state.canvasWidth - state.playerBumper.width,
+        state.playerBumper.x + delta
+      )
+    );
+    draw();
+  }, { passive: false });
+
+  canvas.addEventListener('touchend', (_e: TouchEvent) => {
+    touchStartX = null;
   });
 }
