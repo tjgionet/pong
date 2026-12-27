@@ -1,6 +1,7 @@
 import { createServer } from 'node:http';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
+import { stripTypeScriptTypes } from 'node:module';
 
 const PORT = Number(process.env.PORT ?? 4173);
 
@@ -10,16 +11,49 @@ const html = `<!DOCTYPE html>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Pong</title>
+    <style>
+      body { margin: 0; background: #111; display: flex; justify-content: center; align-items: center; min-height: 100vh; }
+    </style>
   </head>
   <body>
-    <h1>Pong</h1>
+    <h1 style="color:#fff;text-align:center;position:absolute;top:10px;width:100%">Pong</h1>
+    <script type="module" src="/src/main.js"></script>
   </body>
 </html>
 `;
 
-const server = createServer((_req, res) => {
-  res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
-  res.end(html);
+function serveTs(filePath: string): string {
+  const src = readFileSync(filePath, 'utf-8');
+  // Rewrite .ts imports to .js so the browser requests them via our server
+  const rewritten = src.replace(/from\s+'(\..*)\.ts'/g, "from '$1.js'");
+  return stripTypeScriptTypes(rewritten);
+}
+
+const server = createServer((req, res) => {
+  const url = req.url ?? '/';
+
+  if (url === '/' || url === '/index.html') {
+    res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
+    res.end(html);
+    return;
+  }
+
+  // Serve TypeScript source files as JavaScript
+  if (url.startsWith('/src/') && url.endsWith('.js')) {
+    const tsPath = resolve('.' + url.replace(/\.js$/, '.ts'));
+    try {
+      const js = serveTs(tsPath);
+      res.writeHead(200, { 'Content-Type': 'application/javascript; charset=utf-8' });
+      res.end(js);
+    } catch {
+      res.writeHead(404, { 'Content-Type': 'text/plain' });
+      res.end('Not found');
+    }
+    return;
+  }
+
+  res.writeHead(404, { 'Content-Type': 'text/plain' });
+  res.end('Not found');
 });
 
 server.listen(PORT, '127.0.0.1', () => {
