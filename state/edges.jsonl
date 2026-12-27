@@ -38,3 +38,5 @@
 {"op":"edge","edge":{"src":"907b331d-d457-4a74-982a-ecfcd5ec1bca","dst":"J-13#2","kind":"challenges"}}
 {"op":"edge","edge":{"src":"14370d98-7da4-4b4e-aec2-b82056e1df08","dst":"J-13#4","kind":"challenges"}}
 {"op":"edge","edge":{"src":"26a49e19-2eb7-4be5-93fb-1e6bf53ed9ed","dst":"J-5#1","kind":"challenges"}}
+{"op":"edge","edge":{"src":"tests/J-1/scaffold.spec.ts","dst":"J-1","kind":"proves"}}
+{"op":"edge","edge":{"src":"tests/J-1/scaffold.test.ts","dst":"J-1","kind":"proves"}}
