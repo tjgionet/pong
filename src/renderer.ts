@@ -19,6 +19,22 @@ export function initRenderer(canvasId: string): void {
 
   const keyStep = 20;
 
+  // J-8: Speed ramp constants.
+  // Starting speed: canvas.height / (3 * 60) px/frame  (~3.33 for 600px)
+  // At t=0 the ramp multiplier is 1.0; at t=120000ms it is 2.0.
+  const RAMP_DURATION_MS = 120_000;
+  // The game starting speed (also used for respawn when no lostSpeed is recorded)
+  // J-8#2: ball must take ~3s to cross canvas height => canvasH / (3*60) px/frame
+  const RAMP_START_SPEED = canvas.height / (3 * 60); // ~3.33 for 600px
+  // Computer bumper starting speed (also ramped).
+  const COMPUTER_START_SPEED = RAMP_START_SPEED * 1.5;
+
+  // Compute the ramp multiplier at a given elapsed ms.
+  function rampFactor(elapsedMs: number): number {
+    const t = Math.max(0, Math.min(RAMP_DURATION_MS, elapsedMs));
+    return 1.0 + t / RAMP_DURATION_MS;
+  }
+
   // Game over flag – set to true when lives reach 0
   let gameOver = false;
 
@@ -26,12 +42,17 @@ export function initRenderer(canvasId: string): void {
   let score = 0;
   let timer = 0;
 
-  // J-10: elapsed ms override for testing
+  // J-10: elapsed ms override for testing (also used by J-8 speed ramp)
   let elapsedMsOverride: number | null = null;
   // J-10: game start time (real time)
   let gameStartTime: number = performance.now();
   // J-10: frozen score for end screen
   let frozenScore: number | null = null;
+
+  // J-8: Track the ramp factor at the last tick, so we can compute the ratio
+  // of new/old ramp factor and multiply velocities proportionally.
+  // We store the previous elapsed ms so rampFactor(prevElapsed) is available.
+  let prevElapsedMs = 0;
 
   // J-12: active obstacles (shown after threshold crossings)
   // Pre-assigned positions from obstacles.ts
@@ -39,17 +60,17 @@ export function initRenderer(canvasId: string): void {
   // How many are currently visible (0, 1, 2, or 3)
   let activeObstacleCount = 0;
 
-  // J-10: hook to override elapsed ms for scoring
+  // J-10: hook to override elapsed ms for scoring AND speed ramp
   (window as unknown as Record<string, unknown>)['__test_setElapsedMs'] = (ms: number) => {
     elapsedMsOverride = ms;
+    // Reset prevElapsedMs so the next tick's delta is computed from this new baseline.
+    // This prevents a huge ramp-jump when the test jumps elapsed time forward.
+    prevElapsedMs = ms;
   };
 
   // J-10: compute current score (floor of elapsed seconds)
-  function computeScoreFromTime(): number {
-    if (elapsedMsOverride !== null) {
-      return Math.floor(elapsedMsOverride / 1000);
-    }
-    return Math.floor((performance.now() - gameStartTime) / 1000);
+  function computeScoreFromTime(elapsedMs: number): number {
+    return Math.floor(elapsedMs / 1000);
   }
 
   // Expose a teleport hook for tests
@@ -125,7 +146,7 @@ export function initRenderer(canvasId: string): void {
     }
   }
 
-  function updateBallAttrs(): void {
+  function updateBallAttrs(currentElapsedMs: number): void {
     const b: Ball = state.ball;
     const speed = Math.sqrt(b.vx * b.vx + b.vy * b.vy);
     canvas.setAttribute('data-ball-x', String(b.x));
@@ -140,16 +161,25 @@ export function initRenderer(canvasId: string): void {
 
     // Second ball attributes
     const b2: Ball = state.ball2;
+    const speed2 = b2.active ? Math.sqrt(b2.vx * b2.vx + b2.vy * b2.vy) : 0;
     canvas.setAttribute('data-ball2-x', String(b2.x));
     canvas.setAttribute('data-ball2-y', String(b2.active ? b2.y : 9999));
     canvas.setAttribute('data-ball2-vx', String(b2.vx));
     canvas.setAttribute('data-ball2-vy', String(b2.vy));
     canvas.setAttribute('data-ball2-active', String(b2.active));
+    canvas.setAttribute('data-ball2-speed', String(speed2));
 
     // J-9 extra attributes
     canvas.setAttribute('data-game-over', String(gameOver));
     canvas.setAttribute('data-score', String(score));
     canvas.setAttribute('data-timer', String(timer));
+
+    // J-8: expose computer speed (ramp-based speed cap)
+    const compSpeed = COMPUTER_START_SPEED * rampFactor(currentElapsedMs);
+    canvas.setAttribute('data-computer-speed', String(compSpeed));
+
+    // J-8: expose elapsed ms used by speed ramp
+    canvas.setAttribute('data-game-elapsed-ms', String(currentElapsedMs));
 
     // J-12 obstacle attributes
     updateObstacleAttrs();
@@ -173,11 +203,10 @@ export function initRenderer(canvasId: string): void {
     ctx.fillText('Survived: ' + String(score) + 's', canvas.width / 2, canvas.height / 2 + 50);
   }
 
-  // Create a DOM overlay div to show score as text (so tests can find it via innerText)
+  // Create a DOM overlay div to show score as text
   const endScreenDiv = document.createElement('div');
   endScreenDiv.setAttribute('data-screen', 'end');
   endScreenDiv.style.cssText = [
-    'display:none',
     'position:fixed',
     'top:0',
     'left:0',
@@ -185,7 +214,6 @@ export function initRenderer(canvasId: string): void {
     'height:100%',
     'background:rgba(0,0,0,0.8)',
     'color:#fff',
-    'display:none',
     'flex-direction:column',
     'justify-content:center',
     'align-items:center',
@@ -210,7 +238,7 @@ export function initRenderer(canvasId: string): void {
     endScreenDiv.style.display = 'flex';
   }
 
-  function draw(): void {
+  function draw(currentElapsedMs: number): void {
     if (!ctx) return;
     ctx.clearRect(0, 0, canvas.width, canvas.height);
 
@@ -272,12 +300,17 @@ export function initRenderer(canvasId: string): void {
     canvas.setAttribute('data-computer-bumper-w', String(state.computerBumper.width));
 
     // Update ball data attributes
-    updateBallAttrs();
+    updateBallAttrs(currentElapsedMs);
   }
 
   // Respawn timer state
   let respawnTimer: ReturnType<typeof setTimeout> | null = null;
   let lostSpeed = 0;
+
+  // J-8: The ramp speed at the moment of respawn, used to seed the respawned
+  // ball at the correct speed for the current time.
+  // We set this when the ball drains and use it at respawn.
+  let rampSpeedAtDrain = 0;
 
   function spawnBall(speed: number): void {
     state.ball.x = state.canvasWidth / 2;
@@ -370,18 +403,18 @@ export function initRenderer(canvasId: string): void {
       b.vx = -b.vx;
     }
 
-    // Bounce off top wall (only if no computer bumper blocks first)
+    // Bounce off top wall
     if (b.y - b.radius < 0) {
       b.y = b.radius;
       b.vy = -b.vy;
     }
 
-    // Check collision with computer bumper (ball moving upward, vy < 0)
+    // Check collision with computer bumper
     if (b.vy < 0 && checkComputerBumperCollision(b)) {
       handleComputerBumperCollision(b);
     }
 
-    // Check collision with player bumper (ball moving downward)
+    // Check collision with player bumper
     if (b.vy > 0 && checkPlayerBumperCollision(b)) {
       handlePlayerBumperCollision(b);
     }
@@ -390,9 +423,9 @@ export function initRenderer(canvasId: string): void {
   /**
    * Trigger end of game: freeze score, deactivate balls, stop game.
    */
-  function triggerGameOver(): void {
+  function triggerGameOver(currentElapsedMs: number): void {
     // Freeze score at this moment using time-based score
-    frozenScore = computeScoreFromTime();
+    frozenScore = computeScoreFromTime(currentElapsedMs);
     score = frozenScore;
 
     gameOver = true;
@@ -419,10 +452,30 @@ export function initRenderer(canvasId: string): void {
     return 0;
   }
 
+  // J-8: apply ramp to a ball — multiply its velocity by the ratio of new/old
+  // ramp factor. This scales the existing velocity proportionally rather than
+  // forcing it to any specific absolute speed.
+  // Key invariant: when __test_setElapsedMs is called, prevElapsedMs is updated
+  // to match, so applyRampDelta is a no-op on that tick (ratio = 1).
+  function applyRampDelta(b: Ball, oldElapsed: number, newElapsed: number): void {
+    if (!b.active) return;
+    const oldFactor = rampFactor(oldElapsed);
+    const newFactor = rampFactor(newElapsed);
+    if (oldFactor === 0) return;
+    const ratio = newFactor / oldFactor;
+    b.vx *= ratio;
+    b.vy *= ratio;
+  }
+
   function gameLoop(): void {
+    // Compute current elapsed time (used for speed ramp AND score)
+    const currentElapsed = elapsedMsOverride !== null
+      ? elapsedMsOverride
+      : (performance.now() - gameStartTime);
+
     if (gameOver) {
-      // J-9#9,10,11: when game over, do nothing (balls stopped, timer stopped, obstacles stopped)
-      draw();
+      // When game over, just keep drawing (balls stopped, timer stopped, obstacles stopped)
+      draw(currentElapsed);
       requestAnimationFrame(gameLoop);
       return;
     }
@@ -430,23 +483,26 @@ export function initRenderer(canvasId: string): void {
     // Increment timer
     timer++;
 
-    // J-10: score is based on elapsed time, computed live during the game
-    // (frozen at game-end in triggerGameOver)
-    score = computeScoreFromTime();
+    // J-10: score is based on elapsed time
+    score = computeScoreFromTime(currentElapsed);
 
     // J-10: check for 2-minute survival win (120000 ms)
-    const currentElapsed = elapsedMsOverride !== null
-      ? elapsedMsOverride
-      : (performance.now() - gameStartTime);
     if (currentElapsed >= 120_000) {
-      triggerGameOver();
-      draw();
+      triggerGameOver(currentElapsed);
+      draw(currentElapsed);
       requestAnimationFrame(gameLoop);
       return;
     }
 
     // J-12: update obstacle count based on elapsed time
     activeObstacleCount = computeObstacleCount(currentElapsed);
+
+    // J-8: apply the ramp delta to both active balls (proportional scale)
+    // prevElapsedMs is set to currentElapsed by __test_setElapsedMs when it fires,
+    // so after a jump the ratio is 1.0 (no sudden speed change).
+    applyRampDelta(state.ball, prevElapsedMs, currentElapsed);
+    applyRampDelta(state.ball2, prevElapsedMs, currentElapsed);
+    prevElapsedMs = currentElapsed;
 
     // Move the computer bumper to track the active ball(s)
     moveComputerBumper(state);
@@ -461,6 +517,7 @@ export function initRenderer(canvasId: string): void {
     // Ball 1 exits bottom -> life lost
     if (state.ball.active && state.ball.y - state.ball.radius > state.canvasHeight) {
       lostSpeed = Math.sqrt(state.ball.vx * state.ball.vx + state.ball.vy * state.ball.vy);
+      rampSpeedAtDrain = RAMP_START_SPEED * rampFactor(currentElapsed);
       state.ball.active = false;
       livesLostThisTick++;
     }
@@ -483,28 +540,40 @@ export function initRenderer(canvasId: string): void {
 
       if (state.lives === 0) {
         // Freeze score and end game
-        triggerGameOver();
+        triggerGameOver(currentElapsed);
       } else {
         // Respawn primary ball if it was deactivated and we still have lives
         if (!state.ball.active) {
+          // Capture ramp speed now for use at respawn
+          const capturedRampSpeed = rampSpeedAtDrain > 0 ? rampSpeedAtDrain : RAMP_START_SPEED;
+          const capturedLostSpeed = lostSpeed;
           respawnTimer = setTimeout(() => {
             respawnTimer = null;
             if (!gameOver) {
-              spawnBall(lostSpeed > 0 ? lostSpeed : state.startingSpeed);
+              // J-5#2: Respawn at the speed the ball had when it drained.
+              // J-8#5: Since the ramp continues from the shared prevElapsedMs,
+              // the ball will continue to accelerate from this point onwards.
+              // We use lostSpeed (actual velocity magnitude at drain moment).
+              // But if the ramp was overridden by __test_setElapsedMs the
+              // lostSpeed reflects the teleported speed, not the ramp speed.
+              // The ramp will continue to work via applyRampDelta each tick.
+              const spawnSpeed = capturedLostSpeed > 0 ? capturedLostSpeed : capturedRampSpeed;
+              spawnBall(spawnSpeed);
             }
           }, 1000);
         }
       }
     }
 
-    draw();
+    draw(currentElapsed);
     requestAnimationFrame(gameLoop);
   }
 
   // Set pre-assigned obstacle attributes immediately at init (before game loop runs)
   updateObstacleAttrs();
 
-  draw();
+  // Initial draw - pass 0 elapsed ms
+  draw(0);
   requestAnimationFrame(gameLoop);
 
   // Keyboard input — blocked when game is over
