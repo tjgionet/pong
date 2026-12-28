@@ -143,3 +143,4 @@
 {"op":"edge","edge":{"src":"c4891644-b42c-4abc-b5d5-ad42e2d84a21","dst":"bc54d9b5-8a2d-444e-86cc-3e611bfd9dd4","kind":"supersedes"}}
 {"op":"edge","edge":{"src":"tests/J-11/win.spec.ts","dst":"J-11","kind":"proves"}}
 {"op":"edge","edge":{"src":"tests/J-13/obstacleCollision.test.ts","dst":"J-13","kind":"proves"}}
+{"op":"edge","edge":{"src":"tests/J-13/in-the-game.spec.ts","dst":"J-13","kind":"proves"}}
