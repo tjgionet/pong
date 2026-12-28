@@ -1,9 +1,24 @@
+export interface Ball {
+  x: number;
+  y: number;
+  vx: number;
+  vy: number;
+  radius: number;
+  active: boolean;
+}
+
 export interface GameState {
   canvasWidth: number;
   canvasHeight: number;
   playerBumper: { x: number; y: number; width: number; height: number };
   computerBumper: { x: number; y: number; width: number; height: number };
+  ball: Ball;
+  lives: number;
+  startingSpeed: number;
 }
+
+const STARTING_SPEED = 3;
+const BALL_RADIUS = 8;
 
 export function createInitialState(width: number, height: number): GameState {
   const bumperWidth = 80;
@@ -25,5 +40,15 @@ export function createInitialState(width: number, height: number): GameState {
       width: bumperWidth,
       height: bumperHeight,
     },
+    ball: {
+      x: width / 2,
+      y: BALL_RADIUS + 30,
+      vx: 0,
+      vy: STARTING_SPEED,
+      radius: BALL_RADIUS,
+      active: true,
+    },
+    lives: 3,
+    startingSpeed: STARTING_SPEED,
   };
 }
