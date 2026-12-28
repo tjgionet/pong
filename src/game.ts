@@ -13,6 +13,7 @@ export interface GameState {
   playerBumper: { x: number; y: number; width: number; height: number };
   computerBumper: { x: number; y: number; width: number; height: number };
   ball: Ball;
+  ball2: Ball;
   lives: number;
   startingSpeed: number;
 }
@@ -47,6 +48,14 @@ export function createInitialState(width: number, height: number): GameState {
       vy: STARTING_SPEED,
       radius: BALL_RADIUS,
       active: true,
+    },
+    ball2: {
+      x: width / 2,
+      y: BALL_RADIUS + 30,
+      vx: 0,
+      vy: STARTING_SPEED,
+      radius: BALL_RADIUS,
+      active: false,
     },
     lives: 3,
     startingSpeed: STARTING_SPEED,
