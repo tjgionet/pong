@@ -205,3 +205,5 @@
 {"op":"status","id":"a33aaeba-c1dd-4f4d-b501-9158d67b2bc8","status":"superseded"}
 {"op":"node","node":{"id":"c20dfcbb-5578-4c3a-b36d-2318f7721f4c","graph":"exploration","kind":"challenge-dismissal","title":"challenge-dismissal of 833dc7e6-c835-419a-b229-b475746b548b","payload":{"challengeId":"833dc7e6-c835-419a-b229-b475746b548b","by":"tjgionet","reason":"Answered in the plan: J-7#5 keeps the computer's bumper inside the play area.","at":"2026-12-28T01:59:32.589Z"},"status":"open"}}
 {"op":"status","id":"833dc7e6-c835-419a-b229-b475746b548b","status":"superseded"}
+{"op":"node","node":{"id":"12e2b890-218a-4135-8029-698df4ea02f1","graph":"exploration","kind":"challenge-dismissal","title":"challenge-dismissal of 781a0aac-a97e-46c7-9622-3dcf8702f794","payload":{"challengeId":"781a0aac-a97e-46c7-9622-3dcf8702f794","by":"tjgionet","reason":"Already covered: J-7#1, J-7#2 and J-7#4 have the bumper follow the ball on every tick, whatever changed its direction.","at":"2026-12-28T01:59:36.883Z"},"status":"open"}}
+{"op":"status","id":"781a0aac-a97e-46c7-9622-3dcf8702f794","status":"superseded"}
