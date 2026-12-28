@@ -18,6 +18,13 @@ export function initRenderer(canvasId: string): void {
 
   const keyStep = 20;
 
+  // Game over flag – set to true when lives reach 0
+  let gameOver = false;
+
+  // Score and timer (tick counter)
+  let score = 0;
+  let timer = 0;
+
   // Expose a teleport hook for tests
   (window as unknown as Record<string, unknown>)['__test_teleportBall'] = (
     x: number,
@@ -46,6 +53,36 @@ export function initRenderer(canvasId: string): void {
     state.ball2.active = true;
   };
 
+  // J-9: drain hooks — immediately trigger life loss for primary ball
+  (window as unknown as Record<string, unknown>)['__test_drainBall'] = () => {
+    if (gameOver) return;
+    if (!state.ball.active) {
+      // Activate it at bottom so it triggers drain logic
+      state.ball.x = state.canvasWidth / 2;
+      state.ball.y = state.canvasHeight + state.ball.radius + 1;
+      state.ball.vx = 0;
+      state.ball.vy = 1;
+      state.ball.active = true;
+    } else {
+      // Teleport past bottom
+      state.ball.y = state.canvasHeight + state.ball.radius + 1;
+    }
+  };
+
+  // J-9: drain ball2
+  (window as unknown as Record<string, unknown>)['__test_drainBall2'] = () => {
+    if (gameOver) return;
+    if (!state.ball2.active) {
+      state.ball2.x = state.canvasWidth / 2;
+      state.ball2.y = state.canvasHeight + state.ball2.radius + 1;
+      state.ball2.vx = 0;
+      state.ball2.vy = 1;
+      state.ball2.active = true;
+    } else {
+      state.ball2.y = state.canvasHeight + state.ball2.radius + 1;
+    }
+  };
+
   function updateBallAttrs(): void {
     const b: Ball = state.ball;
     const speed = Math.sqrt(b.vx * b.vx + b.vy * b.vy);
@@ -66,6 +103,12 @@ export function initRenderer(canvasId: string): void {
     canvas.setAttribute('data-ball2-vx', String(b2.vx));
     canvas.setAttribute('data-ball2-vy', String(b2.vy));
     canvas.setAttribute('data-ball2-active', String(b2.active));
+
+    // J-9 extra attributes
+    canvas.setAttribute('data-game-over', String(gameOver));
+    canvas.setAttribute('data-score', String(score));
+    canvas.setAttribute('data-timer', String(timer));
+    canvas.setAttribute('data-obstacles-active', 'false');
   }
 
   function draw(): void {
@@ -232,35 +275,85 @@ export function initRenderer(canvasId: string): void {
     }
   }
 
+  /**
+   * Trigger end of game: freeze score, deactivate balls, stop game.
+   * Returns true if this call actually ended the game.
+   */
+  function triggerGameOver(): void {
+    // J-9#6: score is already set (frozen) before this is called
+    gameOver = true;
+
+    // J-9#7: remove all balls from play
+    state.ball.active = false;
+    state.ball2.active = false;
+
+    // Cancel any pending respawn
+    if (respawnTimer !== null) {
+      clearTimeout(respawnTimer);
+      respawnTimer = null;
+    }
+  }
+
   function gameLoop(): void {
+    if (gameOver) {
+      // J-9#9,10,11: when game over, do nothing (balls stopped, timer stopped, obstacles stopped)
+      draw();
+      requestAnimationFrame(gameLoop);
+      return;
+    }
+
+    // Increment timer
+    timer++;
+
+    // Increment score each tick (simple score = ticks survived)
+    score++;
+
     // Move the computer bumper to track the active ball(s)
     moveComputerBumper(state);
 
     if (state.ball.active) {
       updateBall(state.ball);
+    }
 
-      // Ball exits bottom -> life lost
-      if (state.ball.y - state.ball.radius > state.canvasHeight) {
-        lostSpeed = Math.sqrt(state.ball.vx * state.ball.vx + state.ball.vy * state.ball.vy);
-        state.ball.active = false;
-        state.lives = Math.max(0, state.lives - 1);
+    // Track how many balls drain this tick
+    let livesLostThisTick = 0;
 
-        if (state.lives > 0) {
-          respawnTimer = setTimeout(() => {
-            respawnTimer = null;
-            spawnBall(lostSpeed);
-          }, 1000);
-        }
-      }
+    // Ball 1 exits bottom -> life lost
+    if (state.ball.active && state.ball.y - state.ball.radius > state.canvasHeight) {
+      lostSpeed = Math.sqrt(state.ball.vx * state.ball.vx + state.ball.vy * state.ball.vy);
+      state.ball.active = false;
+      livesLostThisTick++;
     }
 
     // Update second ball
     if (state.ball2.active) {
       updateBall(state.ball2);
+    }
 
-      // Second ball exits bottom -> just deactivate it
-      if (state.ball2.y - state.ball2.radius > state.canvasHeight) {
-        state.ball2.active = false;
+    // Ball 2 exits bottom -> life lost (J-9)
+    if (state.ball2.active && state.ball2.y - state.ball2.radius > state.canvasHeight) {
+      state.ball2.active = false;
+      livesLostThisTick++;
+    }
+
+    if (livesLostThisTick > 0) {
+      // J-9#5: never go below 0
+      const newLives = Math.max(0, state.lives - livesLostThisTick);
+      state.lives = newLives;
+
+      if (state.lives === 0) {
+        // J-9#6: score frozen at this point (score is already current)
+        triggerGameOver();
+      } else {
+        // Respawn primary ball if it was deactivated and we still have lives
+        if (!state.ball.active) {
+          respawnTimer = setTimeout(() => {
+            respawnTimer = null;
+            if (!gameOver) {
+              spawnBall(lostSpeed > 0 ? lostSpeed : state.startingSpeed);
+            }
+          }, 1000);
+        }
       }
     }
 
@@ -271,8 +364,11 @@ export function initRenderer(canvasId: string): void {
   draw();
   requestAnimationFrame(gameLoop);
 
-  // Keyboard input
+  // Keyboard input — blocked when game is over
   window.addEventListener('keydown', (e: KeyboardEvent) => {
+    // J-9#8: no input after game over
+    if (gameOver) return;
+
     if (e.code === 'ArrowLeft' || e.code === 'KeyA') {
       state.playerBumper.x = Math.max(0, state.playerBumper.x - keyStep);
     } else if (e.code === 'ArrowRight' || e.code === 'KeyD') {
@@ -288,6 +384,7 @@ export function initRenderer(canvasId: string): void {
 
   canvas.addEventListener('touchstart', (e: TouchEvent) => {
     e.preventDefault();
+    if (gameOver) return;
     if (e.changedTouches.length > 0) {
       touchStartX = e.changedTouches[0].clientX;
     }
@@ -295,6 +392,7 @@ export function initRenderer(canvasId: string): void {
 
   canvas.addEventListener('touchmove', (e: TouchEvent) => {
     e.preventDefault();
+    if (gameOver) return;
     if (touchStartX === null || e.changedTouches.length === 0) return;
     const currentX = e.changedTouches[0].clientX;
     const delta = currentX - touchStartX;
@@ -312,5 +410,5 @@ export function initRenderer(canvasId: string): void {
     touchStartX = null;
   });
 
-  void respawnTimer; // suppress unused warning
+  void respawnTimer;
 }
