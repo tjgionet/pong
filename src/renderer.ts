@@ -1,4 +1,5 @@
 import { createInitialState, type GameState, type Ball } from './game.ts';
+import { computeBounceAngle } from './physics.ts';
 
 export function initRenderer(canvasId: string): void {
   const canvas = document.createElement('canvas');
@@ -74,9 +75,10 @@ export function initRenderer(canvasId: string): void {
       ctx.fill();
     }
 
-    // Expose bumper positions via data attributes for earlier tests
+    // Expose bumper positions via data attributes for tests
     canvas.setAttribute('data-player-bumper-x', String(state.playerBumper.x));
     canvas.setAttribute('data-player-bumper-y', String(state.playerBumper.y));
+    canvas.setAttribute('data-player-bumper-w', String(state.playerBumper.width));
     canvas.setAttribute('data-player-bumper-h', String(state.playerBumper.height));
     canvas.setAttribute('data-computer-bumper-y', String(state.computerBumper.y));
     canvas.setAttribute('data-computer-bumper-h', String(state.computerBumper.height));
@@ -95,6 +97,57 @@ export function initRenderer(canvasId: string): void {
     state.ball.vx = 0;
     state.ball.vy = speed;
     state.ball.active = true;
+  }
+
+  /**
+   * Handle collision between the ball and the player bumper.
+   * Computes a bounce angle based on where the ball hits the bumper.
+   * Also handles side-clip (grazing the bumper's side): treated as full edge hit.
+   */
+  function handlePlayerBumperCollision(): void {
+    const b = state.ball;
+    const bp = state.playerBumper;
+    const speed = Math.sqrt(b.vx * b.vx + b.vy * b.vy);
+
+    // Determine the hit x position on the bumper
+    // Clamp the ball centre to the bumper's x range to handle clips/grazes.
+    // If the ball centre is outside the bumper width, it clips a side.
+    const hitX = Math.max(bp.x, Math.min(bp.x + bp.width, b.x));
+
+    // Compute offset fraction: -1 = left edge, 0 = centre, +1 = right edge
+    const bumperCentreX = bp.x + bp.width / 2;
+    const halfWidth = bp.width / 2;
+    const offsetFraction = (hitX - bumperCentreX) / halfWidth;
+
+    const angleDeg = computeBounceAngle(offsetFraction);
+    const angleRad = (angleDeg * Math.PI) / 180;
+
+    // After bounce: ball travels upward (vy < 0)
+    // angle is measured from straight up: vx = speed * sin(angle), vy = -speed * cos(angle)
+    b.vx = speed * Math.sin(angleRad);
+    b.vy = -speed * Math.cos(angleRad);
+
+    // Push ball above bumper to prevent repeated collisions
+    b.y = bp.y - b.radius - 1;
+  }
+
+  /**
+   * Check if ball is colliding with or inside the player bumper.
+   * Also handles side clips.
+   */
+  function checkPlayerBumperCollision(): boolean {
+    const b = state.ball;
+    const bp = state.playerBumper;
+
+    // Closest point on the bumper rectangle to the ball centre
+    const closestX = Math.max(bp.x, Math.min(bp.x + bp.width, b.x));
+    const closestY = Math.max(bp.y, Math.min(bp.y + bp.height, b.y));
+
+    const dx = b.x - closestX;
+    const dy = b.y - closestY;
+    const distSq = dx * dx + dy * dy;
+
+    return distSq <= b.radius * b.radius;
   }
 
   function gameLoop(): void {
@@ -121,6 +174,11 @@ export function initRenderer(canvasId: string): void {
       if (b.y - b.radius < 0) {
         b.y = b.radius;
         b.vy = -b.vy;
+      }
+
+      // Check collision with player bumper (ball moving downward)
+      if (b.vy > 0 && checkPlayerBumperCollision()) {
+        handlePlayerBumperCollision();
       }
 
       // Ball exits bottom -> life lost
@@ -186,4 +244,6 @@ export function initRenderer(canvasId: string): void {
   canvas.addEventListener('touchend', (_e: TouchEvent) => {
     touchStartX = null;
   });
+
+  void respawnTimer; // suppress unused warning
 }
