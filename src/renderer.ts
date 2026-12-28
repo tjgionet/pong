@@ -1,6 +1,7 @@
 import { createInitialState, type GameState, type Ball } from './game.ts';
 import { computeBounceAngle } from './physics.ts';
 import { moveComputerBumper } from './computer.ts';
+import { OBSTACLE_POSITIONS, type ObstacleRect } from './obstacles.ts';
 
 export function initRenderer(canvasId: string): void {
   const canvas = document.createElement('canvas');
@@ -31,6 +32,12 @@ export function initRenderer(canvasId: string): void {
   let gameStartTime: number = performance.now();
   // J-10: frozen score for end screen
   let frozenScore: number | null = null;
+
+  // J-12: active obstacles (shown after threshold crossings)
+  // Pre-assigned positions from obstacles.ts
+  const obstaclePositions: ObstacleRect[] = OBSTACLE_POSITIONS.map(o => ({ ...o }));
+  // How many are currently visible (0, 1, 2, or 3)
+  let activeObstacleCount = 0;
 
   // J-10: hook to override elapsed ms for scoring
   (window as unknown as Record<string, unknown>)['__test_setElapsedMs'] = (ms: number) => {
@@ -103,6 +110,21 @@ export function initRenderer(canvasId: string): void {
     }
   };
 
+  // J-12: update obstacle data attributes
+  function updateObstacleAttrs(): void {
+    const isActive = !gameOver && activeObstacleCount > 0;
+    canvas.setAttribute('data-obstacles-active', String(isActive));
+    canvas.setAttribute('data-obstacle-count', String(activeObstacleCount));
+    // Always expose all 3 pre-assigned positions (even before they appear)
+    for (let i = 0; i < 3; i++) {
+      const o = obstaclePositions[i];
+      canvas.setAttribute(`data-obstacle-${i}-x`, String(o.x));
+      canvas.setAttribute(`data-obstacle-${i}-y`, String(o.y));
+      canvas.setAttribute(`data-obstacle-${i}-w`, String(o.w));
+      canvas.setAttribute(`data-obstacle-${i}-h`, String(o.h));
+    }
+  }
+
   function updateBallAttrs(): void {
     const b: Ball = state.ball;
     const speed = Math.sqrt(b.vx * b.vx + b.vy * b.vy);
@@ -128,7 +150,9 @@ export function initRenderer(canvasId: string): void {
     canvas.setAttribute('data-game-over', String(gameOver));
     canvas.setAttribute('data-score', String(score));
     canvas.setAttribute('data-timer', String(timer));
-    canvas.setAttribute('data-obstacles-active', 'false');
+
+    // J-12 obstacle attributes
+    updateObstacleAttrs();
   }
 
   function drawEndScreen(): void {
@@ -222,6 +246,15 @@ export function initRenderer(canvasId: string): void {
       ctx.beginPath();
       ctx.arc(state.ball2.x, state.ball2.y, state.ball2.radius, 0, Math.PI * 2);
       ctx.fill();
+    }
+
+    // Draw active obstacles (J-12)
+    if (!gameOver) {
+      ctx.fillStyle = '#0af';
+      for (let i = 0; i < activeObstacleCount; i++) {
+        const o = obstaclePositions[i];
+        ctx.fillRect(o.x, o.y, o.w, o.h);
+      }
     }
 
     if (gameOver) {
@@ -378,6 +411,14 @@ export function initRenderer(canvasId: string): void {
     showEndScreen();
   }
 
+  // J-12: compute how many obstacles should be active based on elapsed ms
+  function computeObstacleCount(elapsedMs: number): number {
+    if (elapsedMs >= 90_000) return 3;
+    if (elapsedMs >= 60_000) return 2;
+    if (elapsedMs >= 30_000) return 1;
+    return 0;
+  }
+
   function gameLoop(): void {
     if (gameOver) {
       // J-9#9,10,11: when game over, do nothing (balls stopped, timer stopped, obstacles stopped)
@@ -403,6 +444,9 @@ export function initRenderer(canvasId: string): void {
       requestAnimationFrame(gameLoop);
       return;
     }
+
+    // J-12: update obstacle count based on elapsed time
+    activeObstacleCount = computeObstacleCount(currentElapsed);
 
     // Move the computer bumper to track the active ball(s)
     moveComputerBumper(state);
@@ -456,6 +500,9 @@ export function initRenderer(canvasId: string): void {
     draw();
     requestAnimationFrame(gameLoop);
   }
+
+  // Set pre-assigned obstacle attributes immediately at init (before game loop runs)
+  updateObstacleAttrs();
 
   draw();
   requestAnimationFrame(gameLoop);
