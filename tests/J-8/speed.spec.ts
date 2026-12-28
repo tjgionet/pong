@@ -56,6 +56,38 @@ async function readSpeedAttrs(page: Page): Promise<SpeedAttrs> {
   });
 }
 
+/**
+ * How far a ball really moves in one frame, from where it is drawn: the middle of ten frames, so that a bounce does not
+ * count. The reported speed must be this, not a number of its own.
+ */
+async function movedPerFrame(page: Page, ball: 'ball' | 'ball2'): Promise<number> {
+  return page.evaluate(
+    (name: string) =>
+      new Promise<number>((resolve, reject) => {
+        const c = document.querySelector('canvas') as HTMLCanvasElement;
+        const at = (k: string) => Number(c.getAttribute(`data-${name}-${k}`));
+        const moves: number[] = [];
+        let last: [number, number] | null = null;
+        let frames = 0;
+        const frame = () => {
+          if (++frames > 600) return reject(new Error(`${name} did not move for ten frames in a row`));
+          if (c.getAttribute(`data-${name}-active`) !== 'true') {
+            last = null;
+            moves.length = 0;
+          } else {
+            const now: [number, number] = [at('x'), at('y')];
+            if (last !== null) moves.push(Math.hypot(now[0] - last[0], now[1] - last[1]));
+            last = now;
+            if (moves.length === 10) return resolve(moves.sort((a, b) => a - b)[5]);
+          }
+          requestAnimationFrame(frame);
+        };
+        requestAnimationFrame(frame);
+      }),
+    ball
+  );
+}
+
 async function waitForCanvas(page: Page): Promise<void> {
   await expect(page.locator('canvas').first()).toHaveAttribute(
     'data-ball-active', /true|false/, { timeout: 10_000 }
@@ -190,6 +222,29 @@ test(
       startSpeed,
       `Starting ball speed (${startSpeed.toFixed(3)}) must be in [${lowerBound.toFixed(3)}, ${upperBound.toFixed(3)}] for a child to react (canvas height=${canvasH}) [J-8#2]`
     ).toBeLessThanOrEqual(upperBound);
+
+    // The ball itself must move at that speed, and just before the 2 minutes (when the game ends and the ball stops)
+    // move about twice as fast.
+    const startMove = await movedPerFrame(page, 'ball');
+    expect(
+      Math.abs(startMove - startSpeed),
+      `At the start the ball moves ${startMove.toFixed(3)} px a frame, but its reported speed is ${startSpeed.toFixed(3)} [J-8#2]`
+    ).toBeLessThanOrEqual(startSpeed * 0.1);
+    await setElapsedMs(page, 119_000);
+    await page.waitForFunction(
+      () => Math.abs(Number(document.querySelector('canvas')?.getAttribute('data-game-elapsed-ms') ?? '-1') - 119_000) <= 50,
+      undefined,
+      { timeout: 5_000 }
+    );
+    const endMove = await movedPerFrame(page, 'ball');
+    expect(
+      endMove / startMove,
+      `Just before 2 min the ball moves ${endMove.toFixed(3)} px a frame, against ${startMove.toFixed(3)} at the start; it must really move about twice as fast (within ±25%) [J-8#2]`
+    ).toBeGreaterThanOrEqual(1.5);
+    expect(
+      endMove / startMove,
+      `Just before 2 min the ball moves ${endMove.toFixed(3)} px a frame, against ${startMove.toFixed(3)} at the start; it must really move about twice as fast (within ±25%) [J-8#2]`
+    ).toBeLessThanOrEqual(2.5);
 
     // Read speed at elapsed=120 000 ms (2 minutes).
     await setElapsedMs(page, 120_000);
@@ -394,6 +449,11 @@ test(
     );
 
     const at90s = await readSpeedAttrs(page);
+    const moved2 = await movedPerFrame(page, 'ball2');
+    expect(
+      Math.abs(moved2 - at90s.ball2Speed),
+      `At 90 s ball2 moves ${moved2.toFixed(3)} px a frame, but its reported speed is ${at90s.ball2Speed.toFixed(3)} [J-8#5]`
+    ).toBeLessThanOrEqual(at90s.ball2Speed * 0.1);
 
     await page.screenshot({ path: 'test-results/J-8-split-at-90s.png' });
 
