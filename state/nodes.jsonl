@@ -231,3 +231,5 @@
 {"op":"status","id":"2f65d391-c112-4809-abe2-e5128e767b71","status":"superseded"}
 {"op":"node","node":{"id":"7e2a7396-6e64-49f4-9754-01e31398d3ad","graph":"exploration","kind":"challenge-dismissal","title":"challenge-dismissal of 64b3af46-a9fa-4652-83a4-d4daf720efad","payload":{"challengeId":"64b3af46-a9fa-4652-83a4-d4daf720efad","by":"tjgionet","reason":"Already covered: J-13#6 says the two balls travel in different directions from one another after a split.","at":"2026-12-28T02:02:02.126Z"},"status":"open"}}
 {"op":"status","id":"64b3af46-a9fa-4652-83a4-d4daf720efad","status":"superseded"}
+{"op":"node","node":{"id":"cbd9065c-01c1-435b-b1d7-bf3c42d9d03d","graph":"exploration","kind":"challenge-dismissal","title":"challenge-dismissal of 8dfcce37-ccd6-496d-8e19-760b012130e4","payload":{"challengeId":"8dfcce37-ccd6-496d-8e19-760b012130e4","by":"tjgionet","reason":"Answered in the plan: J-13#7 keeps the ball at least 20 degrees from horizontal after an obstacle hit; J-5#3 keeps it inside the side walls.","at":"2026-12-28T02:02:05.516Z"},"status":"open"}}
+{"op":"status","id":"8dfcce37-ccd6-496d-8e19-760b012130e4","status":"superseded"}
