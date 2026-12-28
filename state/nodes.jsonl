@@ -223,3 +223,5 @@
 {"op":"status","id":"5b2b75f0-2a51-4166-a3d9-cec3aa75761e","status":"superseded"}
 {"op":"node","node":{"id":"c017f716-1c13-43ee-a255-40ddf613801e","graph":"exploration","kind":"challenge-dismissal","title":"challenge-dismissal of d32d41e9-c53a-4291-9cf1-db290673ec6b","payload":{"challengeId":"d32d41e9-c53a-4291-9cf1-db290673ec6b","by":"tjgionet","reason":"Answered in the plan: J-12#3 now says no obstacle overlaps another.","at":"2026-12-28T02:01:15.952Z"},"status":"open"}}
 {"op":"status","id":"d32d41e9-c53a-4291-9cf1-db290673ec6b","status":"superseded"}
+{"op":"node","node":{"id":"6e3185a8-187e-40f9-9284-70fcf1616e61","graph":"exploration","kind":"challenge-dismissal","title":"challenge-dismissal of e67a811b-4004-469c-afdb-23ff96cfda3a","payload":{"challengeId":"e67a811b-4004-469c-afdb-23ff96cfda3a","by":"tjgionet","reason":"Covered by J-11#7: a game started with Play Again begins with a score of 0, whatever the last score was.","at":"2026-12-28T02:01:20.047Z"},"status":"open"}}
+{"op":"status","id":"e67a811b-4004-469c-afdb-23ff96cfda3a","status":"superseded"}
