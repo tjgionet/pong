@@ -2,6 +2,7 @@ import { createInitialState, type GameState, type Ball } from './game.ts';
 import { computeBounceAngle } from './physics.ts';
 import { moveComputerBumper } from './computer.ts';
 import { OBSTACLE_POSITIONS, type ObstacleRect } from './obstacles.ts';
+import { applyObstacleCollision } from './obstacleCollision.ts';
 
 export function initRenderer(canvasId: string): void {
   const canvas = document.createElement('canvas');
@@ -486,6 +487,53 @@ export function initRenderer(canvasId: string): void {
     return dx * dx + dy * dy <= b.radius * b.radius;
   }
 
+  /**
+   * Check and handle ball-obstacle collision for a single ball.
+   * Returns true if a split occurred (only when elapsedMs >= 90s and ballCount < 2).
+   */
+  function handleObstacleCollisions(b: Ball, currentElapsedMs: number): boolean {
+    if (!b.active) return false;
+    for (let i = 0; i < activeObstacleCount; i++) {
+      const o = obstaclePositions[i];
+      // AABB + circle collision check
+      const closestX = Math.max(o.x, Math.min(o.x + o.w, b.x));
+      const closestY = Math.max(o.y, Math.min(o.y + o.h, b.y));
+      const dx = b.x - closestX;
+      const dy = b.y - closestY;
+      if (dx * dx + dy * dy <= b.radius * b.radius) {
+        // Collision detected: apply obstacle collision effect
+        const ballCount = (state.ball.active ? 1 : 0) + (state.ball2.active ? 1 : 0);
+        const result = applyObstacleCollision({
+          elapsedMs: currentElapsedMs,
+          ballCount,
+          currentVx: b.vx,
+          currentVy: b.vy,
+          random: Math.random,
+        });
+        b.vx = result.vx;
+        b.vy = result.vy;
+        // Push ball out of obstacle
+        // Determine which side to push out from based on velocity direction
+        if (b.vy < 0) {
+          b.y = o.y + o.h + b.radius + 1;
+        } else {
+          b.y = o.y - b.radius - 1;
+        }
+        if (result.split && !state.ball2.active) {
+          // Spawn ball2
+          state.ball2.x = b.x;
+          state.ball2.y = b.y;
+          state.ball2.vx = result.splitVx ?? 0;
+          state.ball2.vy = result.splitVy ?? result.vx;
+          state.ball2.active = true;
+          return true;
+        }
+        return false;
+      }
+    }
+    return false;
+  }
+
   function updateBall(b: Ball): void {
     if (!b.active) return;
 
@@ -642,18 +690,7 @@ export function initRenderer(canvasId: string): void {
     score = computeScoreFromTime(currentElapsed);
 
     // J-11: check for 2-minute survival win (120000 ms)
-    // This check happens BEFORE life-loss processing.
-    // If timer reaches 120 s AND lives > 0, it's a win.
-    // If timer reaches 120 s AND lives would reach 0 on this same tick,
-    // the life-loss processing below handles it as a loss.
     if (currentElapsed >= 120_000) {
-      // Win: player has survived. We end the game as a win.
-      // The lives drain check happens after, but since we return early here,
-      // we need to check: if lives would be lost this tick AND it results in 0,
-      // that's handled by not reaching here (lives drained first).
-      // Per the spec: check lives BEFORE processing drain on this tick.
-      // We detect drains by checking if ball is below canvas.
-      // Count how many lives would be lost this tick:
       let livesLostThisTick = 0;
       if (state.ball.active && state.ball.y - state.ball.radius > state.canvasHeight) {
         livesLostThisTick++;
@@ -671,7 +708,7 @@ export function initRenderer(canvasId: string): void {
         triggerGameOver(currentElapsed, false);
       } else {
         // Player survives → WIN
-        state.lives = livesAfterDrain; // update lives if any were lost (but not all)
+        state.lives = livesAfterDrain;
         triggerGameOver(currentElapsed, true);
       }
       draw(currentElapsed);
@@ -720,6 +757,8 @@ export function initRenderer(canvasId: string): void {
 
     if (state.ball.active) {
       updateBall(state.ball);
+      // Handle obstacle collisions for ball 1
+      handleObstacleCollisions(state.ball, currentElapsed);
     }
 
     // Track how many balls drain this tick
@@ -735,6 +774,8 @@ export function initRenderer(canvasId: string): void {
     // Update second ball
     if (state.ball2.active) {
       updateBall(state.ball2);
+      // Handle obstacle collisions for ball 2
+      handleObstacleCollisions(state.ball2, currentElapsed);
     }
 
     // Ball 2 exits bottom -> life lost (J-9)
