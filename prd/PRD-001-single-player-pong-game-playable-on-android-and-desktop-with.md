@@ -78,9 +78,9 @@ Requires: J-5. Anchors: `src/`.
 ### J-8 Ball and computer bumper speed increase steadily over 2 minutes
 Requires: J-5, J-7. Anchors: `src/`.
 
-- The ball's speed increases continuously and monotonically from game start until 2 minutes have elapsed [subject: ball speed increases steadily over 2 minutes; serves 6]
+- The ball's speed goes up one equal level every 20 seconds, at 20, 40, 60, 80 and 100 seconds after game start; between those moments time does not change it, and it never goes down as time passes [subject: ball speed increases steadily over 2 minutes; serves 6]
 - The ball starts at a speed slow enough for a child aged 5 to react, taking approximately 3 seconds to cross the full height of the play area, and by 2 minutes the ball's speed is approximately twice the starting speed [subject: ball speed starting value and final value child-playable; serves 6]
-- The computer bumper's movement speed increases continuously and monotonically from game start until 2 minutes have elapsed [subject: computer bumper speed increases steadily over 2 minutes; serves 7]
+- The computer bumper's movement speed goes up one equal level every 20 seconds, at 20, 40, 60, 80 and 100 seconds after game start; between those moments it stays the same, and it never goes down as time passes [subject: computer bumper speed increases steadily over 2 minutes; serves 7]
 - The computer bumper's movement speed at 2 minutes is approximately twice its starting speed [subject: computer bumper speed doubles by 2-minute mark; serves 7]
 - When a ball splits into two balls, each of the two balls continues to follow the same shared speed ramp as if no split had occurred, and neither ball begins a new independent acceleration baseline from the moment of the split [subject: ball speed after split split balls share the global speed; serves 6]
 
