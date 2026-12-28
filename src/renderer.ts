@@ -25,6 +25,26 @@ export function initRenderer(canvasId: string): void {
   let score = 0;
   let timer = 0;
 
+  // J-10: elapsed ms override for testing
+  let elapsedMsOverride: number | null = null;
+  // J-10: game start time (real time)
+  let gameStartTime: number = performance.now();
+  // J-10: frozen score for end screen
+  let frozenScore: number | null = null;
+
+  // J-10: hook to override elapsed ms for scoring
+  (window as unknown as Record<string, unknown>)['__test_setElapsedMs'] = (ms: number) => {
+    elapsedMsOverride = ms;
+  };
+
+  // J-10: compute current score (floor of elapsed seconds)
+  function computeScoreFromTime(): number {
+    if (elapsedMsOverride !== null) {
+      return Math.floor(elapsedMsOverride / 1000);
+    }
+    return Math.floor((performance.now() - gameStartTime) / 1000);
+  }
+
   // Expose a teleport hook for tests
   (window as unknown as Record<string, unknown>)['__test_teleportBall'] = (
     x: number,
@@ -111,6 +131,61 @@ export function initRenderer(canvasId: string): void {
     canvas.setAttribute('data-obstacles-active', 'false');
   }
 
+  function drawEndScreen(): void {
+    if (!ctx) return;
+    // Draw semi-transparent overlay
+    ctx.fillStyle = 'rgba(0,0,0,0.75)';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#fff';
+    ctx.font = 'bold 36px monospace';
+    ctx.fillText('GAME OVER', canvas.width / 2, canvas.height / 2 - 60);
+
+    ctx.font = 'bold 28px monospace';
+    ctx.fillText('Score: ' + String(score), canvas.width / 2, canvas.height / 2);
+
+    ctx.font = '20px monospace';
+    ctx.fillText('Survived: ' + String(score) + 's', canvas.width / 2, canvas.height / 2 + 50);
+  }
+
+  // Create a DOM overlay div to show score as text (so tests can find it via innerText)
+  const endScreenDiv = document.createElement('div');
+  endScreenDiv.setAttribute('data-screen', 'end');
+  endScreenDiv.style.cssText = [
+    'display:none',
+    'position:fixed',
+    'top:0',
+    'left:0',
+    'width:100%',
+    'height:100%',
+    'background:rgba(0,0,0,0.8)',
+    'color:#fff',
+    'display:none',
+    'flex-direction:column',
+    'justify-content:center',
+    'align-items:center',
+    'font-family:monospace',
+    'z-index:10',
+  ].join(';');
+  endScreenDiv.style.display = 'none';
+  document.body.appendChild(endScreenDiv);
+
+  const endTitle = document.createElement('div');
+  endTitle.style.cssText = 'font-size:36px;font-weight:bold;margin-bottom:20px';
+  endTitle.textContent = 'GAME OVER';
+  endScreenDiv.appendChild(endTitle);
+
+  const endScoreEl = document.createElement('div');
+  endScoreEl.setAttribute('data-score-display', 'true');
+  endScoreEl.style.cssText = 'font-size:28px;font-weight:bold';
+  endScreenDiv.appendChild(endScoreEl);
+
+  function showEndScreen(): void {
+    endScoreEl.textContent = 'Score: ' + String(score);
+    endScreenDiv.style.display = 'flex';
+  }
+
   function draw(): void {
     if (!ctx) return;
     ctx.clearRect(0, 0, canvas.width, canvas.height);
@@ -147,6 +222,10 @@ export function initRenderer(canvasId: string): void {
       ctx.beginPath();
       ctx.arc(state.ball2.x, state.ball2.y, state.ball2.radius, 0, Math.PI * 2);
       ctx.fill();
+    }
+
+    if (gameOver) {
+      drawEndScreen();
     }
 
     // Expose bumper positions via data attributes for tests
@@ -277,10 +356,12 @@ export function initRenderer(canvasId: string): void {
 
   /**
    * Trigger end of game: freeze score, deactivate balls, stop game.
-   * Returns true if this call actually ended the game.
    */
   function triggerGameOver(): void {
-    // J-9#6: score is already set (frozen) before this is called
+    // Freeze score at this moment using time-based score
+    frozenScore = computeScoreFromTime();
+    score = frozenScore;
+
     gameOver = true;
 
     // J-9#7: remove all balls from play
@@ -292,6 +373,9 @@ export function initRenderer(canvasId: string): void {
       clearTimeout(respawnTimer);
       respawnTimer = null;
     }
+
+    // Show end screen overlay
+    showEndScreen();
   }
 
   function gameLoop(): void {
@@ -305,8 +389,20 @@ export function initRenderer(canvasId: string): void {
     // Increment timer
     timer++;
 
-    // Increment score each tick (simple score = ticks survived)
-    score++;
+    // J-10: score is based on elapsed time, computed live during the game
+    // (frozen at game-end in triggerGameOver)
+    score = computeScoreFromTime();
+
+    // J-10: check for 2-minute survival win (120000 ms)
+    const currentElapsed = elapsedMsOverride !== null
+      ? elapsedMsOverride
+      : (performance.now() - gameStartTime);
+    if (currentElapsed >= 120_000) {
+      triggerGameOver();
+      draw();
+      requestAnimationFrame(gameLoop);
+      return;
+    }
 
     // Move the computer bumper to track the active ball(s)
     moveComputerBumper(state);
@@ -342,7 +438,7 @@ export function initRenderer(canvasId: string): void {
       state.lives = newLives;
 
       if (state.lives === 0) {
-        // J-9#6: score frozen at this point (score is already current)
+        // Freeze score and end game
         triggerGameOver();
       } else {
         // Respawn primary ball if it was deactivated and we still have lives
@@ -411,4 +507,6 @@ export function initRenderer(canvasId: string): void {
   });
 
   void respawnTimer;
+  void frozenScore;
+  void gameStartTime;
 }
