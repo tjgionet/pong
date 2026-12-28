@@ -128,3 +128,15 @@
 {"op":"edge","edge":{"src":"tests/J-10/score.spec.ts","dst":"J-10","kind":"proves"}}
 {"op":"edge","edge":{"src":"tests/J-12/obstacles.spec.ts","dst":"J-12","kind":"proves"}}
 {"op":"edge","edge":{"src":"tests/J-8/speed.spec.ts","dst":"J-8","kind":"proves"}}
+{"op":"edge","edge":{"src":"bc54d9b5-8a2d-444e-86cc-3e611bfd9dd4","dst":"J-11#1","kind":"challenges"}}
+{"op":"edge","edge":{"src":"bc54d9b5-8a2d-444e-86cc-3e611bfd9dd4","dst":"J-11#2","kind":"challenges"}}
+{"op":"edge","edge":{"src":"bc54d9b5-8a2d-444e-86cc-3e611bfd9dd4","dst":"J-11#3","kind":"challenges"}}
+{"op":"edge","edge":{"src":"bc54d9b5-8a2d-444e-86cc-3e611bfd9dd4","dst":"J-11#4","kind":"challenges"}}
+{"op":"edge","edge":{"src":"bc54d9b5-8a2d-444e-86cc-3e611bfd9dd4","dst":"J-11#5","kind":"challenges"}}
+{"op":"edge","edge":{"src":"bc54d9b5-8a2d-444e-86cc-3e611bfd9dd4","dst":"J-11#6","kind":"challenges"}}
+{"op":"edge","edge":{"src":"bc54d9b5-8a2d-444e-86cc-3e611bfd9dd4","dst":"J-11#7","kind":"challenges"}}
+{"op":"edge","edge":{"src":"bc54d9b5-8a2d-444e-86cc-3e611bfd9dd4","dst":"J-11#8","kind":"challenges"}}
+{"op":"edge","edge":{"src":"bc54d9b5-8a2d-444e-86cc-3e611bfd9dd4","dst":"J-11#9","kind":"challenges"}}
+{"op":"edge","edge":{"src":"bc54d9b5-8a2d-444e-86cc-3e611bfd9dd4","dst":"J-11#10","kind":"challenges"}}
+{"op":"edge","edge":{"src":"bc54d9b5-8a2d-444e-86cc-3e611bfd9dd4","dst":"J-11#11","kind":"challenges"}}
+{"op":"edge","edge":{"src":"bc54d9b5-8a2d-444e-86cc-3e611bfd9dd4","dst":"J-11#12","kind":"challenges"}}
