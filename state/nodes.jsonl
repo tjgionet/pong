@@ -209,3 +209,5 @@
 {"op":"status","id":"781a0aac-a97e-46c7-9622-3dcf8702f794","status":"superseded"}
 {"op":"node","node":{"id":"5a4c48cc-2aa8-4aad-aa21-b43f840cf23e","graph":"exploration","kind":"challenge-dismissal","title":"challenge-dismissal of 425e6e8b-45f1-4043-a68f-64b9b614b6c2","payload":{"challengeId":"425e6e8b-45f1-4043-a68f-64b9b614b6c2","by":"tjgionet","reason":"One rule: any contact with the bumper outside its top face returns at 70 degrees. One test can check both cases.","at":"2026-12-28T01:59:40.398Z"},"status":"open"}}
 {"op":"status","id":"425e6e8b-45f1-4043-a68f-64b9b614b6c2","status":"superseded"}
+{"op":"node","node":{"id":"bb7cd4e3-93e0-4266-809d-5611d51f0b73","graph":"exploration","kind":"challenge-dismissal","title":"challenge-dismissal of 39708365-af89-4e49-9a30-1114964c35ad","payload":{"challengeId":"39708365-af89-4e49-9a30-1114964c35ad","by":"tjgionet","reason":"The game ends at 2 minutes (J-11#1), so there is no speed after it to define. The owner dropped this rule.","at":"2026-12-28T02:00:16.799Z"},"status":"open"}}
+{"op":"status","id":"39708365-af89-4e49-9a30-1114964c35ad","status":"superseded"}
