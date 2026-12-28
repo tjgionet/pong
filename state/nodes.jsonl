@@ -203,3 +203,5 @@
 {"op":"status","id":"762439a9-a575-437f-aa5c-b4247b1faf0a","status":"superseded"}
 {"op":"node","node":{"id":"d49df2b9-dcca-4d2a-b98e-1c72768c39f9","graph":"exploration","kind":"challenge-dismissal","title":"challenge-dismissal of a33aaeba-c1dd-4f4d-b501-9158d67b2bc8","payload":{"challengeId":"a33aaeba-c1dd-4f4d-b501-9158d67b2bc8","by":"tjgionet","reason":"Answered in the plan: J-5#2 now says a new ball starts only when no ball remains in play.","at":"2026-12-28T01:59:29.059Z"},"status":"open"}}
 {"op":"status","id":"a33aaeba-c1dd-4f4d-b501-9158d67b2bc8","status":"superseded"}
+{"op":"node","node":{"id":"c20dfcbb-5578-4c3a-b36d-2318f7721f4c","graph":"exploration","kind":"challenge-dismissal","title":"challenge-dismissal of 833dc7e6-c835-419a-b229-b475746b548b","payload":{"challengeId":"833dc7e6-c835-419a-b229-b475746b548b","by":"tjgionet","reason":"Answered in the plan: J-7#5 keeps the computer's bumper inside the play area.","at":"2026-12-28T01:59:32.589Z"},"status":"open"}}
+{"op":"status","id":"833dc7e6-c835-419a-b229-b475746b548b","status":"superseded"}
