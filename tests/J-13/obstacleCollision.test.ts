@@ -137,7 +137,7 @@ test('no ball split occurs when less than 90 seconds have elapsed [J-13#1]', () 
 
 // ─── J-13#2: direction change possible before 90s ────────────────────────────
 
-test('ball can change direction on obstacle hit before 90s and new direction differs from old [J-13#2]', () => {
+test('ball can change direction on obstacle hit before 90s and new direction differs from old', () => {
   const inVx = 2;
   const inVy = 3;
   const inSpeed = Math.hypot(inVx, inVy);
@@ -241,7 +241,7 @@ test('ball can speed up on obstacle hit at or after 90s with fewer than 2 balls 
 
 // ─── J-13#6: split possible at/after 90s, 1 ball; two balls travel differently ─
 
-test('ball can split on obstacle hit at or after 90s with fewer than 2 balls; split balls travel in different directions [J-13#6]', () => {
+test('ball can split on obstacle hit at or after 90s with fewer than 2 balls; split balls travel in different directions', () => {
   const inVx = 2;
   const inVy = -3;
 
