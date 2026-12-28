@@ -19,8 +19,14 @@ export function initRenderer(canvasId: string): void {
 
   const keyStep = 20;
 
-  // Game over flag – set to true when lives reach 0
+  // Game over flag – set to true when lives reach 0 or timer hits 120 s
   let gameOver = false;
+
+  // Win flag – true when game ends by surviving 120 s
+  let isWin = false;
+
+  // Fireworks flag – true when fireworks animation is active
+  let fireworksActive = false;
 
   // Score and timer (tick counter)
   let score = 0;
@@ -38,15 +44,11 @@ export function initRenderer(canvasId: string): void {
   let activeObstacleCount = 0;
 
   // ─── J-8: Speed ramp ───────────────────────────────────────────────────────
-  // Starting speed: canvas.height / (3 * 60) px/frame  (~3.33 for 600px)
-  // Levels: at t=0 multiplier=1.0, at t=20s=1.2, 40s=1.4, 60s=1.6, 80s=1.8, 100s=2.0, stays at 2.0 after.
   const RAMP_START_SPEED = canvas.height / (3 * 60); // ~3.33 for 600px
   const COMPUTER_START_SPEED = RAMP_START_SPEED * 1.5;
   const RAMP_STEP_MS = 20_000;
-  const RAMP_STEPS = 5; // levels 1..5, giving multipliers 1.2, 1.4, 1.6, 1.8, 2.0
+  const RAMP_STEPS = 5;
 
-  // Compute the discrete ramp level (0..5) from elapsed ms.
-  // Level 0 = multiplier 1.0 (start), Level N = multiplier 1.0 + N*0.2
   function rampLevel(elapsedMs: number): number {
     const ms = Math.max(0, elapsedMs);
     return Math.min(RAMP_STEPS, Math.floor(ms / RAMP_STEP_MS));
@@ -56,9 +58,7 @@ export function initRenderer(canvasId: string): void {
     return 1.0 + level * 0.2;
   }
 
-  // Track last level seen so we know when to scale velocities.
   let prevRampLevel = 0;
-  // Track whether we've seeded the initial ball speed from RAMP_START_SPEED.
   let initialSpeedSeeded = false;
   // ──────────────────────────────────────────────────────────────────────────
 
@@ -178,21 +178,104 @@ export function initRenderer(canvasId: string): void {
     // J-8: expose elapsed ms used by speed ramp
     canvas.setAttribute('data-game-elapsed-ms', String(currentElapsedMs));
 
+    // J-11: win and fireworks attributes
+    canvas.setAttribute('data-win', String(isWin));
+    canvas.setAttribute('data-fireworks', String(fireworksActive));
+
     // J-12 obstacle attributes
     updateObstacleAttrs();
   }
 
-  function drawEndScreen(): void {
+  // ─── Fireworks particles ───────────────────────────────────────────────────
+  interface Particle {
+    x: number;
+    y: number;
+    vx: number;
+    vy: number;
+    life: number;
+    maxLife: number;
+    color: string;
+  }
+
+  const particles: Particle[] = [];
+  const FIREWORKS_DURATION_MS = 3000;
+  let fireworksStartTime = 0;
+
+  function launchFireworks(): void {
+    fireworksActive = true;
+    fireworksStartTime = performance.now();
+    // Create burst of particles from several points
+    const colors = ['#ff0', '#f80', '#f0f', '#0ff', '#0f0', '#f00', '#fff'];
+    const bursts = [
+      { x: canvas.width * 0.25, y: canvas.height * 0.3 },
+      { x: canvas.width * 0.75, y: canvas.height * 0.25 },
+      { x: canvas.width * 0.5,  y: canvas.height * 0.4 },
+      { x: canvas.width * 0.2,  y: canvas.height * 0.5 },
+      { x: canvas.width * 0.8,  y: canvas.height * 0.45 },
+    ];
+    for (const burst of bursts) {
+      for (let i = 0; i < 20; i++) {
+        const angle = (i / 20) * Math.PI * 2;
+        const speed = 2 + (i % 3);
+        particles.push({
+          x: burst.x,
+          y: burst.y,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed,
+          life: 60,
+          maxLife: 60,
+          color: colors[i % colors.length],
+        });
+      }
+    }
+  }
+
+  function updateFireworks(): void {
+    if (!fireworksActive) return;
+    const elapsed = performance.now() - fireworksStartTime;
+    if (elapsed > FIREWORKS_DURATION_MS) {
+      fireworksActive = false;
+      particles.length = 0;
+      return;
+    }
+    for (let i = particles.length - 1; i >= 0; i--) {
+      const p = particles[i];
+      p.x += p.vx;
+      p.y += p.vy;
+      p.vy += 0.05; // gravity
+      p.life--;
+      if (p.life <= 0) {
+        particles.splice(i, 1);
+      }
+    }
+  }
+
+  function drawFireworks(): void {
+    if (!fireworksActive || !ctx) return;
+    for (const p of particles) {
+      const alpha = p.life / p.maxLife;
+      ctx.globalAlpha = alpha;
+      ctx.fillStyle = p.color;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, 3, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1.0;
+  }
+  // ──────────────────────────────────────────────────────────────────────────
+
+  function drawEndScreen(win: boolean): void {
     if (!ctx) return;
     ctx.fillStyle = 'rgba(0,0,0,0.75)';
     ctx.fillRect(0, 0, canvas.width, canvas.height);
 
     ctx.textAlign = 'center';
-    ctx.fillStyle = '#fff';
+    ctx.fillStyle = win ? '#ff0' : '#fff';
     ctx.font = 'bold 36px monospace';
-    ctx.fillText('GAME OVER', canvas.width / 2, canvas.height / 2 - 60);
+    ctx.fillText(win ? 'YOU WIN!' : 'GAME OVER', canvas.width / 2, canvas.height / 2 - 60);
 
     ctx.font = 'bold 28px monospace';
+    ctx.fillStyle = '#fff';
     ctx.fillText('Score: ' + String(score), canvas.width / 2, canvas.height / 2);
 
     ctx.font = '20px monospace';
@@ -229,9 +312,32 @@ export function initRenderer(canvasId: string): void {
   endScoreEl.style.cssText = 'font-size:28px;font-weight:bold';
   endScreenDiv.appendChild(endScoreEl);
 
-  function showEndScreen(): void {
+  // Play Again button
+  const playAgainBtn = document.createElement('button');
+  playAgainBtn.textContent = 'Play Again';
+  playAgainBtn.style.cssText = [
+    'margin-top:30px',
+    'padding:12px 28px',
+    'font-size:22px',
+    'font-family:monospace',
+    'font-weight:bold',
+    'background:#fff',
+    'color:#000',
+    'border:none',
+    'border-radius:8px',
+    'cursor:pointer',
+    'box-shadow:0 4px 16px rgba(0,0,0,0.5)',
+  ].join(';');
+  endScreenDiv.appendChild(playAgainBtn);
+
+  function showEndScreen(win: boolean): void {
+    endTitle.textContent = win ? 'YOU WIN!' : 'GAME OVER';
     endScoreEl.textContent = 'Score: ' + String(score);
     endScreenDiv.style.display = 'flex';
+  }
+
+  function hideEndScreen(): void {
+    endScreenDiv.style.display = 'none';
   }
 
   function draw(currentElapsedMs: number): void {
@@ -282,7 +388,11 @@ export function initRenderer(canvasId: string): void {
     }
 
     if (gameOver) {
-      drawEndScreen();
+      drawEndScreen(isWin);
+      if (fireworksActive) {
+        updateFireworks();
+        drawFireworks();
+      }
     }
 
     // Expose bumper positions via data attributes for tests
@@ -412,13 +522,83 @@ export function initRenderer(canvasId: string): void {
   }
 
   /**
+   * Reset the game state to start a new game.
+   */
+  function resetGame(): void {
+    // Cancel any pending respawn
+    if (respawnTimer !== null) {
+      clearTimeout(respawnTimer);
+      respawnTimer = null;
+    }
+
+    // Reset state
+    gameOver = false;
+    isWin = false;
+    fireworksActive = false;
+    particles.length = 0;
+
+    score = 0;
+    timer = 0;
+    frozenScore = null;
+    elapsedMsOverride = null;
+    gameStartTime = performance.now();
+
+    // Reset ramp
+    prevRampLevel = 0;
+    initialSpeedSeeded = false;
+    lostSpeed = 0;
+
+    // Reset obstacles
+    activeObstacleCount = 0;
+
+    // Reset game state to initial
+    const fresh = createInitialState(canvas.width, canvas.height);
+    state.lives = fresh.lives;
+    state.playerBumper.x = fresh.playerBumper.x;
+    state.playerBumper.y = fresh.playerBumper.y;
+    state.playerBumper.width = fresh.playerBumper.width;
+    state.playerBumper.height = fresh.playerBumper.height;
+    state.computerBumper.x = fresh.computerBumper.x;
+    state.computerBumper.y = fresh.computerBumper.y;
+    state.computerBumper.width = fresh.computerBumper.width;
+    state.computerBumper.height = fresh.computerBumper.height;
+
+    // Reset ball 1
+    state.ball.x = fresh.ball.x;
+    state.ball.y = fresh.ball.y;
+    state.ball.vx = fresh.ball.vx;
+    state.ball.vy = fresh.ball.vy;
+    state.ball.active = true;
+
+    // Deactivate ball 2
+    state.ball2.active = false;
+    state.ball2.x = fresh.ball2.x;
+    state.ball2.y = fresh.ball2.y;
+    state.ball2.vx = fresh.ball2.vx;
+    state.ball2.vy = fresh.ball2.vy;
+
+    // Hide end screen
+    hideEndScreen();
+
+    // Update attributes immediately
+    updateObstacleAttrs();
+    updateBallAttrs(0);
+  }
+
+  // Wire up Play Again button
+  playAgainBtn.addEventListener('click', () => {
+    resetGame();
+  });
+
+  /**
    * Trigger end of game: freeze score, deactivate balls, stop game.
    */
-  function triggerGameOver(currentElapsedMs: number): void {
+  function triggerGameOver(currentElapsedMs: number, win: boolean): void {
     frozenScore = computeScoreFromTime(currentElapsedMs);
     score = frozenScore;
 
     gameOver = true;
+    isWin = win;
 
     state.ball.active = false;
     state.ball2.active = false;
@@ -428,7 +608,11 @@ export function initRenderer(canvasId: string): void {
       respawnTimer = null;
     }
 
-    showEndScreen();
+    if (win) {
+      launchFireworks();
+    }
+
+    showEndScreen(win);
   }
 
   // J-12: compute how many obstacles should be active based on elapsed ms
@@ -457,9 +641,39 @@ export function initRenderer(canvasId: string): void {
     // J-10: score is based on elapsed time
     score = computeScoreFromTime(currentElapsed);
 
-    // J-10: check for 2-minute survival win (120000 ms)
+    // J-11: check for 2-minute survival win (120000 ms)
+    // This check happens BEFORE life-loss processing.
+    // If timer reaches 120 s AND lives > 0, it's a win.
+    // If timer reaches 120 s AND lives would reach 0 on this same tick,
+    // the life-loss processing below handles it as a loss.
     if (currentElapsed >= 120_000) {
-      triggerGameOver(currentElapsed);
+      // Win: player has survived. We end the game as a win.
+      // The lives drain check happens after, but since we return early here,
+      // we need to check: if lives would be lost this tick AND it results in 0,
+      // that's handled by not reaching here (lives drained first).
+      // Per the spec: check lives BEFORE processing drain on this tick.
+      // We detect drains by checking if ball is below canvas.
+      // Count how many lives would be lost this tick:
+      let livesLostThisTick = 0;
+      if (state.ball.active && state.ball.y - state.ball.radius > state.canvasHeight) {
+        livesLostThisTick++;
+      }
+      if (state.ball2.active && state.ball2.y - state.ball2.radius > state.canvasHeight) {
+        livesLostThisTick++;
+      }
+      const livesAfterDrain = Math.max(0, state.lives - livesLostThisTick);
+
+      if (livesAfterDrain <= 0 && livesLostThisTick > 0) {
+        // Last life lost on same tick as 120 s → it's a LOSS
+        state.lives = 0;
+        state.ball.active = false;
+        state.ball2.active = false;
+        triggerGameOver(currentElapsed, false);
+      } else {
+        // Player survives → WIN
+        state.lives = livesAfterDrain; // update lives if any were lost (but not all)
+        triggerGameOver(currentElapsed, true);
+      }
       draw(currentElapsed);
       requestAnimationFrame(gameLoop);
       return;
@@ -469,13 +683,9 @@ export function initRenderer(canvasId: string): void {
     activeObstacleCount = computeObstacleCount(currentElapsed);
 
     // ─── J-8: Apply speed ramp ───────────────────────────────────────────────
-    // On first tick: seed ball speed to RAMP_START_SPEED (overriding game.ts default of 3).
-    // Each subsequent tick: if the ramp level changed (every 20 s), scale each
-    // ball's velocity by newMultiplier / oldMultiplier.
     const currentLevel = rampLevel(currentElapsed);
 
     if (!initialSpeedSeeded) {
-      // Seed ball speed to RAMP_START_SPEED (level 0 = multiplier 1.0)
       if (state.ball.active) {
         const curSpeed = Math.sqrt(state.ball.vx * state.ball.vx + state.ball.vy * state.ball.vy);
         if (curSpeed > 0) {
@@ -490,7 +700,6 @@ export function initRenderer(canvasId: string): void {
       initialSpeedSeeded = true;
       prevRampLevel = currentLevel;
     } else if (currentLevel !== prevRampLevel) {
-      // Level changed: scale both active balls' velocities
       const oldMult = rampMultiplier(prevRampLevel);
       const newMult = rampMultiplier(currentLevel);
       const ratio = newMult / oldMult;
@@ -539,13 +748,8 @@ export function initRenderer(canvasId: string): void {
       state.lives = newLives;
 
       if (state.lives === 0) {
-        triggerGameOver(currentElapsed);
+        triggerGameOver(currentElapsed, false);
       } else {
-        // Respawn primary ball if it was deactivated and we still have lives.
-        // J-5#2: respawn at the ramp-scaled speed the ball had when it drained.
-        // J-8: lostSpeed already reflects the ramp-scaled speed at time of drain,
-        // so there is no need to re-apply ramp here — subsequent ticks will
-        // scale the new ball's velocity via the level-change path above.
         if (!state.ball.active) {
           const capturedLostSpeed = lostSpeed;
           respawnTimer = setTimeout(() => {
