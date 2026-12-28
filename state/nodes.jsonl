@@ -219,3 +219,5 @@
 {"op":"status","id":"2000cc69-77cd-4e46-891f-53f42b031f35","status":"superseded"}
 {"op":"node","node":{"id":"dd00953b-e29d-4e84-9762-6e2c076bb099","graph":"exploration","kind":"challenge-dismissal","title":"challenge-dismissal of e76cbe9c-fa21-4447-abf4-7ddff9fe2135","payload":{"challengeId":"e76cbe9c-fa21-4447-abf4-7ddff9fe2135","by":"tjgionet","reason":"Answered in the plan: each thing Play Again resets now has its own rule, J-11#6 to J-11#12.","at":"2026-12-28T02:01:09.045Z"},"status":"open"}}
 {"op":"status","id":"e76cbe9c-fa21-4447-abf4-7ddff9fe2135","status":"superseded"}
+{"op":"node","node":{"id":"3551bb90-2e56-437f-90ee-c262227cbe21","graph":"exploration","kind":"challenge-dismissal","title":"challenge-dismissal of 5b2b75f0-2a51-4166-a3d9-cec3aa75761e","payload":{"challengeId":"5b2b75f0-2a51-4166-a3d9-cec3aa75761e","by":"tjgionet","reason":"Already covered: J-10#1 counts the seconds elapsed since game start.","at":"2026-12-28T02:01:12.623Z"},"status":"open"}}
+{"op":"status","id":"5b2b75f0-2a51-4166-a3d9-cec3aa75761e","status":"superseded"}
