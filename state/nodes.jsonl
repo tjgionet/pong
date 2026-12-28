@@ -229,3 +229,5 @@
 {"op":"status","id":"4d818c93-22b0-4cdf-ae1e-b09c62b74129","status":"superseded"}
 {"op":"node","node":{"id":"c2dd7a0e-267f-432e-a10a-65edd83c139a","graph":"exploration","kind":"challenge-dismissal","title":"challenge-dismissal of 2f65d391-c112-4809-abe2-e5128e767b71","payload":{"challengeId":"2f65d391-c112-4809-abe2-e5128e767b71","by":"tjgionet","reason":"Answered in the plan: the duplicate rule is gone, and J-13#1 covers every hit before 90 seconds.","at":"2026-12-28T02:01:58.725Z"},"status":"open"}}
 {"op":"status","id":"2f65d391-c112-4809-abe2-e5128e767b71","status":"superseded"}
+{"op":"node","node":{"id":"7e2a7396-6e64-49f4-9754-01e31398d3ad","graph":"exploration","kind":"challenge-dismissal","title":"challenge-dismissal of 64b3af46-a9fa-4652-83a4-d4daf720efad","payload":{"challengeId":"64b3af46-a9fa-4652-83a4-d4daf720efad","by":"tjgionet","reason":"Already covered: J-13#6 says the two balls travel in different directions from one another after a split.","at":"2026-12-28T02:02:02.126Z"},"status":"open"}}
+{"op":"status","id":"64b3af46-a9fa-4652-83a4-d4daf720efad","status":"superseded"}
