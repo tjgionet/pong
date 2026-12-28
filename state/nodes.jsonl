@@ -207,3 +207,5 @@
 {"op":"status","id":"833dc7e6-c835-419a-b229-b475746b548b","status":"superseded"}
 {"op":"node","node":{"id":"12e2b890-218a-4135-8029-698df4ea02f1","graph":"exploration","kind":"challenge-dismissal","title":"challenge-dismissal of 781a0aac-a97e-46c7-9622-3dcf8702f794","payload":{"challengeId":"781a0aac-a97e-46c7-9622-3dcf8702f794","by":"tjgionet","reason":"Already covered: J-7#1, J-7#2 and J-7#4 have the bumper follow the ball on every tick, whatever changed its direction.","at":"2026-12-28T01:59:36.883Z"},"status":"open"}}
 {"op":"status","id":"781a0aac-a97e-46c7-9622-3dcf8702f794","status":"superseded"}
+{"op":"node","node":{"id":"5a4c48cc-2aa8-4aad-aa21-b43f840cf23e","graph":"exploration","kind":"challenge-dismissal","title":"challenge-dismissal of 425e6e8b-45f1-4043-a68f-64b9b614b6c2","payload":{"challengeId":"425e6e8b-45f1-4043-a68f-64b9b614b6c2","by":"tjgionet","reason":"One rule: any contact with the bumper outside its top face returns at 70 degrees. One test can check both cases.","at":"2026-12-28T01:59:40.398Z"},"status":"open"}}
+{"op":"status","id":"425e6e8b-45f1-4043-a68f-64b9b614b6c2","status":"superseded"}
