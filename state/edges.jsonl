@@ -123,3 +123,4 @@
 {"op":"edge","edge":{"src":"cbd9065c-01c1-435b-b1d7-bf3c42d9d03d","dst":"8dfcce37-ccd6-496d-8e19-760b012130e4","kind":"supersedes"}}
 {"op":"edge","edge":{"src":"tests/J-5/ball.spec.ts","dst":"J-5","kind":"proves"}}
 {"op":"edge","edge":{"src":"tests/J-6/bounce.spec.ts","dst":"J-6","kind":"proves"}}
+{"op":"edge","edge":{"src":"tests/J-7/computer.spec.ts","dst":"J-7","kind":"proves"}}
