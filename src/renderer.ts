@@ -3,6 +3,15 @@ import { computeBounceAngle } from './physics.ts';
 import { moveComputerBumper } from './computer.ts';
 import { OBSTACLE_POSITIONS, type ObstacleRect } from './obstacles.ts';
 
+// J-8 speed ramp constants
+const RAMP_DURATION_MS = 120_000; // 2 minutes
+
+// Compute ramp multiplier: 1× at t=0, 2× at t=120000ms
+function speedRampFactor(elapsedMs: number): number {
+  const t = Math.min(elapsedMs, RAMP_DURATION_MS);
+  return 1 + t / RAMP_DURATION_MS;
+}
+
 export function initRenderer(canvasId: string): void {
   const canvas = document.createElement('canvas');
   canvas.id = canvasId;
@@ -39,7 +48,12 @@ export function initRenderer(canvasId: string): void {
   // How many are currently visible (0, 1, 2, or 3)
   let activeObstacleCount = 0;
 
-  // J-10: hook to override elapsed ms for scoring
+  // J-8: starting speed for the ramp (store once at init)
+  const startingSpeed = state.startingSpeed;
+  // J-8: starting computer bumper speed
+  const COMPUTER_BASE_SPEED = 3; // base speed for computer bumper per tick
+
+  // J-10: hook to override elapsed ms for scoring AND speed ramp
   (window as unknown as Record<string, unknown>)['__test_setElapsedMs'] = (ms: number) => {
     elapsedMsOverride = ms;
   };
@@ -52,6 +66,12 @@ export function initRenderer(canvasId: string): void {
     return Math.floor((performance.now() - gameStartTime) / 1000);
   }
 
+  // Get the current elapsed ms (using override if set)
+  function getElapsedMs(): number {
+    if (elapsedMsOverride !== null) return elapsedMsOverride;
+    return performance.now() - gameStartTime;
+  }
+
   // Expose a teleport hook for tests
   (window as unknown as Record<string, unknown>)['__test_teleportBall'] = (
     x: number,
@@ -61,6 +81,7 @@ export function initRenderer(canvasId: string): void {
   ) => {
     state.ball.x = x;
     state.ball.y = y;
+    // Store the velocity as-is (don't ramp-adjust here; J-5#3 test sets specific speed)
     state.ball.vx = vx;
     state.ball.vy = vy;
     state.ball.active = true;
@@ -140,11 +161,13 @@ export function initRenderer(canvasId: string): void {
 
     // Second ball attributes
     const b2: Ball = state.ball2;
+    const speed2 = Math.sqrt(b2.vx * b2.vx + b2.vy * b2.vy);
     canvas.setAttribute('data-ball2-x', String(b2.x));
     canvas.setAttribute('data-ball2-y', String(b2.active ? b2.y : 9999));
     canvas.setAttribute('data-ball2-vx', String(b2.vx));
     canvas.setAttribute('data-ball2-vy', String(b2.vy));
     canvas.setAttribute('data-ball2-active', String(b2.active));
+    canvas.setAttribute('data-ball2-speed', String(b2.active ? speed2 : 0));
 
     // J-9 extra attributes
     canvas.setAttribute('data-game-over', String(gameOver));
@@ -277,7 +300,8 @@ export function initRenderer(canvasId: string): void {
 
   // Respawn timer state
   let respawnTimer: ReturnType<typeof setTimeout> | null = null;
-  let lostSpeed = 0;
+  // Speed at time of ball loss (raw, not ramped — we re-apply ramp at respawn)
+  let lostSpeedRaw = 0;
 
   function spawnBall(speed: number): void {
     state.ball.x = state.canvasWidth / 2;
@@ -350,6 +374,15 @@ export function initRenderer(canvasId: string): void {
     const dx = b.x - closestX;
     const dy = b.y - closestY;
     return dx * dx + dy * dy <= b.radius * b.radius;
+  }
+
+  // J-8: rescale a ball's velocity to the given target speed, preserving direction
+  function rescaleBallToSpeed(b: Ball, targetSpeed: number): void {
+    const currentSpeed = Math.sqrt(b.vx * b.vx + b.vy * b.vy);
+    if (currentSpeed < 0.0001) return; // avoid division by zero
+    const factor = targetSpeed / currentSpeed;
+    b.vx *= factor;
+    b.vy *= factor;
   }
 
   function updateBall(b: Ball): void {
@@ -434,10 +467,10 @@ export function initRenderer(canvasId: string): void {
     // (frozen at game-end in triggerGameOver)
     score = computeScoreFromTime();
 
+    // Get current elapsed ms (used for both scoring and speed ramp)
+    const currentElapsed = getElapsedMs();
+
     // J-10: check for 2-minute survival win (120000 ms)
-    const currentElapsed = elapsedMsOverride !== null
-      ? elapsedMsOverride
-      : (performance.now() - gameStartTime);
     if (currentElapsed >= 120_000) {
       triggerGameOver();
       draw();
@@ -447,6 +480,31 @@ export function initRenderer(canvasId: string): void {
 
     // J-12: update obstacle count based on elapsed time
     activeObstacleCount = computeObstacleCount(currentElapsed);
+
+    // J-8: compute ramped speeds
+    const rampFactor = speedRampFactor(currentElapsed);
+    const rampedBallSpeed = startingSpeed * rampFactor;
+    const rampedComputerSpeed = COMPUTER_BASE_SPEED * rampFactor;
+
+    // J-8: rescale active balls to ramped speed
+    if (state.ball.active) {
+      rescaleBallToSpeed(state.ball, rampedBallSpeed);
+    }
+    if (state.ball2.active) {
+      rescaleBallToSpeed(state.ball2, rampedBallSpeed);
+    }
+
+    // Expose J-8 speed attributes on canvas
+    const ballSpeed = state.ball.active
+      ? Math.sqrt(state.ball.vx * state.ball.vx + state.ball.vy * state.ball.vy)
+      : 0;
+    canvas.setAttribute('data-ball-speed', String(ballSpeed));
+    const ball2Speed = state.ball2.active
+      ? Math.sqrt(state.ball2.vx * state.ball2.vx + state.ball2.vy * state.ball2.vy)
+      : 0;
+    canvas.setAttribute('data-ball2-speed', String(ball2Speed));
+    canvas.setAttribute('data-computer-speed', String(rampedComputerSpeed));
+    canvas.setAttribute('data-game-elapsed-ms', String(currentElapsed));
 
     // Move the computer bumper to track the active ball(s)
     moveComputerBumper(state);
@@ -460,7 +518,8 @@ export function initRenderer(canvasId: string): void {
 
     // Ball 1 exits bottom -> life lost
     if (state.ball.active && state.ball.y - state.ball.radius > state.canvasHeight) {
-      lostSpeed = Math.sqrt(state.ball.vx * state.ball.vx + state.ball.vy * state.ball.vy);
+      // Record the ramped speed at the moment of loss
+      lostSpeedRaw = rampedBallSpeed;
       state.ball.active = false;
       livesLostThisTick++;
     }
@@ -487,10 +546,12 @@ export function initRenderer(canvasId: string): void {
       } else {
         // Respawn primary ball if it was deactivated and we still have lives
         if (!state.ball.active) {
+          const speedAtLoss = lostSpeedRaw > 0 ? lostSpeedRaw : startingSpeed;
           respawnTimer = setTimeout(() => {
             respawnTimer = null;
             if (!gameOver) {
-              spawnBall(lostSpeed > 0 ? lostSpeed : state.startingSpeed);
+              // J-5#2: spawn at the speed the ball had when lost (which was the ramped speed)
+              spawnBall(speedAtLoss);
             }
           }, 1000);
         }
@@ -503,6 +564,11 @@ export function initRenderer(canvasId: string): void {
 
   // Set pre-assigned obstacle attributes immediately at init (before game loop runs)
   updateObstacleAttrs();
+
+  // Set initial data-game-elapsed-ms and speed attributes before first loop tick
+  canvas.setAttribute('data-game-elapsed-ms', '0');
+  canvas.setAttribute('data-computer-speed', String(COMPUTER_BASE_SPEED));
+  canvas.setAttribute('data-ball2-speed', '0');
 
   draw();
   requestAnimationFrame(gameLoop);
