@@ -1,4 +1,4 @@
-import { createInitialState, type GameState } from './game.ts';
+import { createInitialState, type GameState, type Ball } from './game.ts';
 
 export function initRenderer(canvasId: string): void {
   const canvas = document.createElement('canvas');
@@ -14,7 +14,35 @@ export function initRenderer(canvasId: string): void {
   const ctx = canvas.getContext('2d');
   if (!ctx) return;
 
-  const step = 20;
+  const keyStep = 20;
+
+  // Expose a teleport hook for tests
+  (window as unknown as Record<string, unknown>)['__test_teleportBall'] = (
+    x: number,
+    y: number,
+    vx: number,
+    vy: number,
+  ) => {
+    state.ball.x = x;
+    state.ball.y = y;
+    state.ball.vx = vx;
+    state.ball.vy = vy;
+    state.ball.active = true;
+  };
+
+  function updateBallAttrs(): void {
+    const b: Ball = state.ball;
+    const speed = Math.sqrt(b.vx * b.vx + b.vy * b.vy);
+    canvas.setAttribute('data-ball-x', String(b.x));
+    canvas.setAttribute('data-ball-y', String(b.y));
+    canvas.setAttribute('data-ball-vx', String(b.vx));
+    canvas.setAttribute('data-ball-vy', String(b.vy));
+    canvas.setAttribute('data-ball-speed', String(speed));
+    canvas.setAttribute('data-ball-active', String(b.active));
+    canvas.setAttribute('data-lives', String(state.lives));
+    canvas.setAttribute('data-canvas-w', String(state.canvasWidth));
+    canvas.setAttribute('data-canvas-h', String(state.canvasHeight));
+  }
 
   function draw(): void {
     if (!ctx) return;
@@ -38,32 +66,99 @@ export function initRenderer(canvasId: string): void {
       state.playerBumper.height
     );
 
-    // Expose positions via data attributes for the test harness
+    // Draw ball
+    if (state.ball.active) {
+      ctx.fillStyle = '#ff0';
+      ctx.beginPath();
+      ctx.arc(state.ball.x, state.ball.y, state.ball.radius, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Expose bumper positions via data attributes for earlier tests
     canvas.setAttribute('data-player-bumper-x', String(state.playerBumper.x));
     canvas.setAttribute('data-player-bumper-y', String(state.playerBumper.y));
     canvas.setAttribute('data-player-bumper-h', String(state.playerBumper.height));
     canvas.setAttribute('data-computer-bumper-y', String(state.computerBumper.y));
     canvas.setAttribute('data-computer-bumper-h', String(state.computerBumper.height));
-    canvas.setAttribute('data-canvas-h', String(state.canvasHeight));
+
+    // Update ball data attributes
+    updateBallAttrs();
+  }
+
+  // Respawn timer state
+  let respawnTimer: ReturnType<typeof setTimeout> | null = null;
+  let lostSpeed = 0;
+
+  function spawnBall(speed: number): void {
+    state.ball.x = state.canvasWidth / 2;
+    state.ball.y = state.ball.radius + 30;
+    state.ball.vx = 0;
+    state.ball.vy = speed;
+    state.ball.active = true;
+  }
+
+  function gameLoop(): void {
+    if (state.ball.active) {
+      const b = state.ball;
+
+      // Move ball
+      b.x += b.vx;
+      b.y += b.vy;
+
+      // Bounce off left wall
+      if (b.x - b.radius < 0) {
+        b.x = b.radius;
+        b.vx = -b.vx;
+      }
+
+      // Bounce off right wall
+      if (b.x + b.radius > state.canvasWidth) {
+        b.x = state.canvasWidth - b.radius;
+        b.vx = -b.vx;
+      }
+
+      // Bounce off top wall
+      if (b.y - b.radius < 0) {
+        b.y = b.radius;
+        b.vy = -b.vy;
+      }
+
+      // Ball exits bottom -> life lost
+      if (b.y - b.radius > state.canvasHeight) {
+        lostSpeed = Math.sqrt(b.vx * b.vx + b.vy * b.vy);
+        b.active = false;
+        state.lives = Math.max(0, state.lives - 1);
+
+        if (state.lives > 0) {
+          // Respawn after 1000ms
+          respawnTimer = setTimeout(() => {
+            respawnTimer = null;
+            spawnBall(lostSpeed);
+          }, 1000);
+        }
+      }
+    }
+
+    draw();
+    requestAnimationFrame(gameLoop);
   }
 
   draw();
+  requestAnimationFrame(gameLoop);
 
   // Keyboard input
   window.addEventListener('keydown', (e: KeyboardEvent) => {
     if (e.code === 'ArrowLeft' || e.code === 'KeyA') {
-      state.playerBumper.x = Math.max(0, state.playerBumper.x - step);
-      draw();
+      state.playerBumper.x = Math.max(0, state.playerBumper.x - keyStep);
     } else if (e.code === 'ArrowRight' || e.code === 'KeyD') {
       state.playerBumper.x = Math.min(
         state.canvasWidth - state.playerBumper.width,
-        state.playerBumper.x + step
+        state.playerBumper.x + keyStep
       );
-      draw();
     }
   });
 
-  // Touch input: track touchstart X, then on touchmove move bumper by delta
+  // Touch input
   let touchStartX: number | null = null;
 
   canvas.addEventListener('touchstart', (e: TouchEvent) => {
@@ -86,7 +181,6 @@ export function initRenderer(canvasId: string): void {
         state.playerBumper.x + delta
       )
     );
-    draw();
   }, { passive: false });
 
   canvas.addEventListener('touchend', (_e: TouchEvent) => {
