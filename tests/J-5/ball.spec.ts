@@ -214,12 +214,13 @@ test(
       `Respawned ball vy (${afterRespawn.vy}) must be > 0`
     ).toBeGreaterThan(0);
 
-    // Speed must match the speed the ball had when it was lost (startSpeed, since no bumper hit)
+    // Speed must match the speed the ball had when it was lost: 5 if teleported above, else the starting speed
+    const lostSpeed = teleported ? 5 : startSpeed;
     // Allow small floating-point tolerance
     expect(
-      Math.abs(afterRespawn.speed - startSpeed),
-      `Respawned ball speed (${afterRespawn.speed}) must equal speed at time of loss (${startSpeed})`
-    ).toBeLessThanOrEqual(startSpeed * 0.01 + 0.001);
+      Math.abs(afterRespawn.speed - lostSpeed),
+      `Respawned ball speed (${afterRespawn.speed}) must equal speed at time of loss (${lostSpeed})`
+    ).toBeLessThanOrEqual(lostSpeed * 0.01 + 0.001);
   }
 );
 
