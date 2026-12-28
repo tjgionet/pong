@@ -51,8 +51,9 @@ Requires: J-2. Anchors: `src/`.
 ### J-5 Ball initialisation: starts at top of play area and travels downward
 Requires: J-2. Anchors: `src/`.
 
-- At the start of each game the ball is at the top of the play area, has zero horizontal velocity component, and moves straight down at the starting speed with no sideways movement [subject: ball initial state top position straight-down no horizontal; serves 3]
-- After a life is lost and no ball remains in play, a new ball starts at the top of the play area, has zero horizontal velocity component, and moves straight down at the speed the last ball had when it was lost [subject: ball reset after life lost straight-down no horizontal; serves 3, 11]
+- At the start of each game the ball is at the top of the play area, horizontally centred, has zero horizontal velocity component, and moves straight down at the starting speed with no sideways movement [subject: ball initial state top position straight-down no horizontal; serves 3]
+- After a life is lost, a new ball starts only when no ball remains in play; it starts at the top of the play area, horizontally centred, has zero horizontal velocity component, and moves straight down at the speed the last ball had when it was lost [subject: ball reset after life lost straight-down no horizontal; serves 3, 11]
+- When a ball reaches the left or right edge of the play area it bounces back into the play area: its horizontal direction reverses, and its vertical direction and its speed do not change [subject: ball bounces off side walls; serves 4]
 
 ### J-6 Ball bounce off player bumper with angle determined by hit position
 Requires: J-5. Anchors: `src/`.
@@ -72,6 +73,7 @@ Requires: J-5. Anchors: `src/`.
 - On every game tick when two balls are in play, the computer's bumper moves so that it is aligned with the ball whose y-position is closest to the top of the play area and no ball passes the top boundary [subject: computer bumper ai tracks closest-to-top ball when two in; serves 5]
 - When two balls are equidistant from the top of the play area, the computer's bumper tracks either one of the two balls and returns both balls without either passing the top boundary [subject: computer bumper ai tie-break tracks either ball and returns; serves 5]
 - When a ball is moving away from the computer's bumper (downward, toward the player), the computer's bumper continues to track that ball's horizontal position on every game tick so that it is always aligned to intercept the ball when it returns upward [subject: computer bumper tracks ball even while ball moves downward; serves 5]
+- The computer's bumper never extends past the left or right edge of the play area, including when the ball it tracks is at that edge [subject: computer bumper stays inside the play area; serves 5]
 
 ### J-8 Ball and computer bumper speed increase steadily over 2 minutes
 Requires: J-5, J-7. Anchors: `src/`.
@@ -112,26 +114,33 @@ Requires: J-9, J-10. Anchors: `src/`.
 - If the player's last life is lost on the same tick that the game timer reaches 120 seconds, the outcome is a loss: the game ends immediately with no fireworks [subject: win condition simultaneous loss and timer tie resolved as; serves 12, 13]
 - The game does not end due to the timer before 120 seconds have elapsed when the player still has at least one life remaining [subject: win condition game does not end prematurely before 120 s; serves 13]
 - No fireworks animation is shown when the game ends due to the player losing all 3 lives [subject: loss condition no fireworks on third life lost; serves 12]
-- The end screen displays a Play Again button that, when activated, starts a new game with lives reset to 3, score reset to 0, timer reset to 0, ball speed reset to the starting speed, computer bumper speed reset to the starting speed, all obstacles cleared, and all balls cleared [subject: play again resets all game state lives score timer speeds; serves 13, 12]
+- The end screen displays a Play Again button after a loss and after a win, and activating it starts a new game [subject: play again button starts a new game; serves 12, 13]
+- A game started with Play Again begins with 3 lives [subject: play again resets lives to 3; serves 12, 13]
+- A game started with Play Again begins with a score of 0, whatever the last game's score was [subject: play again resets score to 0; serves 12, 13]
+- A game started with Play Again begins with the game timer at 0 [subject: play again resets timer to 0; serves 12, 13]
+- A game started with Play Again begins with the ball at the starting speed [subject: play again resets ball speed; serves 12, 13]
+- A game started with Play Again begins with the computer's bumper at its starting speed [subject: play again resets computer bumper speed; serves 12, 13]
+- A game started with Play Again begins with no obstacles in the play area [subject: play again clears obstacles; serves 12, 13]
+- A game started with Play Again begins with exactly one ball in play, and no ball from the last game remains [subject: play again clears balls from the last game; serves 12, 13]
 
 ### J-12 Obstacles: appear at 30s, 60s, 90s and persist until game ends
 Requires: J-9. Anchors: `src/`.
 
 - An obstacle appears in the play area at the moment the game timer first reaches 30 seconds, another at the moment it first reaches 60 seconds, and another at the moment it first reaches 90 seconds, with each appearing on the tick that crosses its threshold [subject: obstacles appear promptly at 30s 60s 90s threshold tick; serves 8]
 - Each obstacle remains visible and active from the moment it appears until the game ends [subject: obstacles persist until game ends; serves 8]
-- The three obstacle positions are all distinct from one another and none overlaps the player's bumper or the computer's bumper [subject: obstacles all three positions distinct and non-overlapping; serves 8]
+- No obstacle overlaps another obstacle, the ball's starting position, or any position the player's bumper or the computer's bumper can reach [subject: obstacles all three positions distinct and non-overlapping; serves 8]
 - The three fixed obstacle positions are pre-assigned so that a valid non-overlapping placement is always available when each obstacle appears [subject: obstacles fixed placement always succeeds no runtime failure; serves 8]
 
 ### J-13 Obstacle collision effects: random direction, speed-up, and ball split (90s+)
 Requires: J-12. Anchors: `src/`.
 
-- When a ball hits an obstacle before 90 seconds have elapsed, a ball split does not occur [subject: obstacle hit before 90s split excluded; serves 9]
+- When a ball hits an obstacle when strictly less than 90 seconds have elapsed, a ball split does not occur [subject: obstacle hit before 90s split excluded; serves 9]
 - When a ball hits an obstacle before 90 seconds have elapsed, the ball can move in a random direction as one possible outcome, and that random direction must differ from the ball's current direction of travel [subject: obstacle hit before 90s random direction differs from; serves 9]
 - When a ball hits an obstacle before 90 seconds have elapsed, the ball can speed up as one possible outcome [subject: obstacle hit before 90s speed-up is a reachable outcome; serves 9]
 - When a ball hits an obstacle at or after 90 seconds and fewer than 2 balls are currently in play, the ball can move in a random direction as one possible outcome, and that random direction must differ from the ball's current direction of travel [subject: obstacle hit at 90s fewer-than-2 random direction differs; serves 9]
 - When a ball hits an obstacle at or after 90 seconds and fewer than 2 balls are currently in play, the ball can speed up as one possible outcome [subject: obstacle hit at 90s with fewer than 2 balls speed-up is; serves 9]
 - When a ball hits an obstacle at or after 90 seconds and fewer than 2 balls are currently in play, the ball can split into two balls as one possible outcome, and when a split occurs the two balls travel in different directions from one another [subject: obstacle hit at 90s fewer-than-2 split produces two; serves 9]
-- A collision where game elapsed time is strictly less than 90 seconds at the moment of impact does not produce a ball split [subject: obstacle hit boundary split not triggered before elapsed; serves 9]
+- After a ball hits an obstacle, whatever the effect, no ball leaves the hit travelling closer than 20° to horizontal [subject: obstacle hit leaves ball at least 20 from horizontal; serves 9]
 - When a ball hits an obstacle at or after 90 seconds and 2 balls are already in play, a ball split does not occur [subject: obstacle hit at 90s with 2 balls split suppressed; serves 9, 10]
 - When a ball hits an obstacle at or after 90 seconds and 2 balls are already in play, the ball can move in a random direction as one possible fallback outcome, and that random direction must differ from the ball's current direction of travel [subject: obstacle hit at 90s 2-balls random direction fallback; serves 9, 10]
 - When a ball hits an obstacle at or after 90 seconds and 2 balls are already in play, the ball can speed up as one possible fallback outcome [subject: obstacle hit at 90s with 2 balls speed-up fallback is; serves 9, 10]
