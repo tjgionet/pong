@@ -18,6 +18,8 @@ export interface GameState {
   startingSpeed: number;
 }
 
+// Starting speed is set to canvasHeight/(3*60) in renderer.ts for the ramp.
+// Keep a reasonable default here for non-renderer uses.
 const STARTING_SPEED = 3;
 const BALL_RADIUS = 8;
 
@@ -25,6 +27,9 @@ export function createInitialState(width: number, height: number): GameState {
   const bumperWidth = 80;
   const bumperHeight = 12;
   const margin = 20;
+
+  // Starting speed for a child: canvas height / (3 seconds * 60 fps)
+  const startingSpeed = height / (3 * 60);
 
   return {
     canvasWidth: width,
@@ -45,7 +50,7 @@ export function createInitialState(width: number, height: number): GameState {
       x: width / 2,
       y: BALL_RADIUS + 30,
       vx: 0,
-      vy: STARTING_SPEED,
+      vy: startingSpeed,
       radius: BALL_RADIUS,
       active: true,
     },
@@ -53,11 +58,13 @@ export function createInitialState(width: number, height: number): GameState {
       x: width / 2,
       y: BALL_RADIUS + 30,
       vx: 0,
-      vy: STARTING_SPEED,
+      vy: startingSpeed,
       radius: BALL_RADIUS,
       active: false,
     },
     lives: 3,
-    startingSpeed: STARTING_SPEED,
+    startingSpeed: startingSpeed,
   };
+
+  void STARTING_SPEED;
 }
