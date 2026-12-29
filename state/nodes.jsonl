@@ -506,3 +506,5 @@
 {"op":"status","id":"87140d9c-273a-4cc4-9936-9bfcb2c3f3c1","status":"superseded"}
 {"op":"node","node":{"id":"801a9369-a10d-4a66-9c42-bf4899936ff8","graph":"exploration","kind":"challenge-dismissal","title":"challenge-dismissal of dc42080b-96e8-4c7a-b4ad-ed756495c8a3","payload":{"challengeId":"dc42080b-96e8-4c7a-b4ad-ed756495c8a3","by":"tjgionet","reason":"Answered: the crossing time is J-18's, at 0, 35 and 45 degrees to both sides; J-19 no longer repeats it.","at":"2026-12-29T18:41:40.978Z"},"status":"open"}}
 {"op":"status","id":"dc42080b-96e8-4c7a-b4ad-ed756495c8a3","status":"superseded"}
+{"op":"node","node":{"id":"5a0957c1-217b-4356-9300-1e2261ae1231","graph":"exploration","kind":"challenge-dismissal","title":"challenge-dismissal of 1844c10a-c102-4bab-92f6-8c414057fa3a","payload":{"challengeId":"1844c10a-c102-4bab-92f6-8c414057fa3a","by":"tjgionet","reason":"Answered: J-20 2 is now one count over 40 returns that one test can check.","at":"2026-12-29T18:41:46.576Z"},"status":"open"}}
+{"op":"status","id":"1844c10a-c102-4bab-92f6-8c414057fa3a","status":"superseded"}
