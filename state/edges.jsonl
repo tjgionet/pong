@@ -300,3 +300,4 @@
 {"op":"edge","edge":{"src":"5605a43d-4a81-4339-95a4-39e012a95e93","dst":"J-23#4","kind":"challenges"}}
 {"op":"edge","edge":{"src":"bc11ccfc-a215-4a02-bca2-d556882f3403","dst":"J-24#1","kind":"challenges"}}
 {"op":"edge","edge":{"src":"25781234-3b39-4585-a10e-3bcdea0df481","dst":"J-24#2","kind":"challenges"}}
+{"op":"edge","edge":{"src":"51ea5afe-3a2f-4fb9-998c-4299c0adfc04","dst":"4e396410-622a-4a3b-8978-f71b0c609a02","kind":"supersedes"}}
