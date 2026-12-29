@@ -265,3 +265,4 @@
 {"op":"edge","edge":{"src":"970148f1-29de-4539-8fdd-e3586a36a8d8","dst":"J-24#1","kind":"challenges"}}
 {"op":"edge","edge":{"src":"0300f313-1982-4609-ba33-0fc648c46b03","dst":"J-24#1","kind":"challenges"}}
 {"op":"edge","edge":{"src":"J-19#1","dst":"J-6#2","kind":"supersedes"}}
+{"op":"edge","edge":{"src":"J-19#2","dst":"J-6#3","kind":"supersedes"}}
