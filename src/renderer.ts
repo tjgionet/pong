@@ -12,6 +12,9 @@ export function initRenderer(canvasId: string): void {
   canvas.style.display = 'block';
   canvas.style.margin = '0 auto';
   canvas.style.background = '#000';
+  // canvas z-index will be set higher than endScreenDiv when fireworks active
+  canvas.style.position = 'relative';
+  canvas.style.zIndex = '1';
   document.body.appendChild(canvas);
 
   const state: GameState = createInitialState(canvas.width, canvas.height);
@@ -284,6 +287,10 @@ export function initRenderer(canvasId: string): void {
   }
 
   // Create a DOM overlay div to show score as text
+  // J-16: This div is the end screen. Its background covers the canvas.
+  // The canvas itself needs a higher z-index than this div when fireworks are active,
+  // so that the fireworks (drawn on canvas) appear in front of the end screen background.
+  // The score and Play Again button inside this div need an even higher z-index.
   const endScreenDiv = document.createElement('div');
   endScreenDiv.setAttribute('data-screen', 'end');
   endScreenDiv.style.cssText = [
@@ -292,26 +299,40 @@ export function initRenderer(canvasId: string): void {
     'left:0',
     'width:100%',
     'height:100%',
-    'background:rgba(0,0,0,0.8)',
     'color:#fff',
     'flex-direction:column',
     'justify-content:center',
     'align-items:center',
     'font-family:monospace',
+    // No background here — the canvas draws the background via drawEndScreen
+    // No z-index set at the div level — children will have explicit z-index
     'z-index:10',
+    'pointer-events:none',
   ].join(';');
   endScreenDiv.style.display = 'none';
   document.body.appendChild(endScreenDiv);
 
+  // Inner container for score and button — sits above fireworks canvas
+  const endContentDiv = document.createElement('div');
+  endContentDiv.style.cssText = [
+    'position:relative',
+    'z-index:20',
+    'display:flex',
+    'flex-direction:column',
+    'align-items:center',
+    'pointer-events:auto',
+  ].join(';');
+  endScreenDiv.appendChild(endContentDiv);
+
   const endTitle = document.createElement('div');
   endTitle.style.cssText = 'font-size:36px;font-weight:bold;margin-bottom:20px';
   endTitle.textContent = 'GAME OVER';
-  endScreenDiv.appendChild(endTitle);
+  endContentDiv.appendChild(endTitle);
 
   const endScoreEl = document.createElement('div');
   endScoreEl.setAttribute('data-score-display', 'true');
   endScoreEl.style.cssText = 'font-size:28px;font-weight:bold';
-  endScreenDiv.appendChild(endScoreEl);
+  endContentDiv.appendChild(endScoreEl);
 
   // Play Again button
   const playAgainBtn = document.createElement('button');
@@ -328,17 +349,28 @@ export function initRenderer(canvasId: string): void {
     'border-radius:8px',
     'cursor:pointer',
     'box-shadow:0 4px 16px rgba(0,0,0,0.5)',
+    'position:relative',
+    'z-index:20',
   ].join(';');
-  endScreenDiv.appendChild(playAgainBtn);
+  endContentDiv.appendChild(playAgainBtn);
 
   function showEndScreen(win: boolean): void {
     endTitle.textContent = win ? 'YOU WIN!' : 'GAME OVER';
     endScoreEl.textContent = 'Score: ' + String(score);
     endScreenDiv.style.display = 'flex';
+    // J-16: When showing end screen, set canvas z-index above endScreenDiv
+    // so fireworks (drawn on canvas) appear in front of the end screen background.
+    // The end screen background is now drawn on the canvas itself (not on the div),
+    // so the div has no background. The score/button div has z-index:20 (above canvas z-index:15).
+    if (win) {
+      // Canvas must be above the endScreenDiv (z-index:10) but below the content (z-index:20)
+      canvas.style.zIndex = '15';
+    }
   }
 
   function hideEndScreen(): void {
     endScreenDiv.style.display = 'none';
+    canvas.style.zIndex = '1';
   }
 
   function draw(currentElapsedMs: number): void {
