@@ -573,3 +573,5 @@
 {"op":"status","id":"198c72fa-c704-49b9-8962-7e4d7bb6f558","status":"superseded"}
 {"op":"node","node":{"id":"d2519c62-381e-4599-97ad-a57cc7828f27","graph":"exploration","kind":"challenge-dismissal","title":"challenge-dismissal of bc11ccfc-a215-4a02-bca2-d556882f3403","payload":{"challengeId":"bc11ccfc-a215-4a02-bca2-d556882f3403","by":"tjgionet","reason":"Covered: J-24 1 and 2 measure on the screen at two sizes of court, smaller and larger than drawn.","at":"2026-12-29T18:54:28.323Z"},"status":"open"}}
 {"op":"status","id":"bc11ccfc-a215-4a02-bca2-d556882f3403","status":"superseded"}
+{"op":"node","node":{"id":"d0a2ee98-b56d-48c8-b3ac-834026d45a38","graph":"exploration","kind":"challenge-dismissal","title":"challenge-dismissal of 25781234-3b39-4585-a10e-3bcdea0df481","payload":{"challengeId":"25781234-3b39-4585-a10e-3bcdea0df481","by":"tjgionet","reason":"The owner's rule is distance on the screen, which is what J-24 2 says; the court's own scale does not change it.","at":"2026-12-29T18:55:03.893Z"},"status":"open"}}
+{"op":"status","id":"25781234-3b39-4585-a10e-3bcdea0df481","status":"superseded"}
