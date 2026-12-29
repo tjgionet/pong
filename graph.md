@@ -8,6 +8,7 @@ The product's PRD graph. Status is a cache: the factory's proof query decides wh
 |---|---|---|
 | [PRD-001](prd/PRD-001-single-player-pong-game-playable-on-android-and-desktop-with.md) | Single-player Pong game playable on Android and desktop with obstacles, lives, and score | outcomes/pong-game-v2.md |
 | [PRD-002](prd/PRD-002-pong-game-v3-frame-rate-independent-ball-speed-single-ball-r.md) | Pong Game v3: frame-rate-independent ball speed, single-ball respawn, fireworks layering, and stationary computer bumper | outcomes/pong-game-v3.md |
+| [PRD-003](prd/PRD-003-pong-game-v4-45-angle-cap-random-computer-return-visibility.md) | Pong Game v4: 45° angle cap, random computer return, visibility pause, responsive court, and steady key speed | outcomes/pong-game-v4.md |
 
 ## Jobs
 
@@ -30,3 +31,9 @@ The product's PRD graph. Status is a cache: the factory's proof query decides wh
 | J-15 | Ball respawn only after all balls have left play | J-18 | `src/` | open |
 | J-16 | Fireworks drawn in front of end screen at full brightness, with score and Play Again readable | J-11 | `src/` | open |
 | J-17 | Remove computer bumper speed ramp: bumper aligns with ball at constant speed from start to end | J-8 | `src/` | open |
+| J-19 | Cap all ball angles at 45°: player bumper edges, new ball, obstacle, and split | J-18, J-15, J-6, J-13 | `src/` | open |
+| J-20 | Computer bumper returns every ball at a random angle of up to 45° | J-19, J-7 | `src/` | open |
+| J-21 | Pause everything while the game cannot be seen; resume instantly when visible again | J-18 | `src/` | open |
+| J-22 | Responsive court: largest 2:3 rectangle that fits the screen, stable across resize and orientation change | J-2 | `src/` | open |
+| J-23 | Steady keyboard speed: bumper moves at one fixed speed while a key is held, stops on release | J-3 | `src/` | open |
+| J-24 | Touch drag moves bumper proportionally to finger travel relative to court size | J-4, J-22 | `src/` | open |
