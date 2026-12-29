@@ -12,6 +12,12 @@ export function initRenderer(canvasId: string): void {
   canvas.style.display = 'block';
   canvas.style.margin = '0 auto';
   canvas.style.background = '#000';
+  // J-16: Canvas must be above the end screen div in stacking order.
+  // The end screen div has z-index:10 (position:fixed). We give the canvas
+  // position:relative and z-index:20 so fireworks drawn on it are visible
+  // in front of the end screen background.
+  canvas.style.position = 'relative';
+  canvas.style.zIndex = '20';
   document.body.appendChild(canvas);
 
   const state: GameState = createInitialState(canvas.width, canvas.height);
@@ -283,7 +289,15 @@ export function initRenderer(canvasId: string): void {
     ctx.fillText('Survived: ' + String(score) + 's', canvas.width / 2, canvas.height / 2 + 50);
   }
 
-  // Create a DOM overlay div to show score as text
+  // Create a DOM overlay div to show score as text.
+  // J-16: The end screen div has z-index:10. The canvas has z-index:20 (above
+  // the end screen). The score and Play Again button are inside the end screen
+  // div but need to appear ABOVE the canvas (z-index:20).
+  // We achieve this by giving the endScreenDiv itself z-index:10 for its
+  // background, but placing the interactive elements (score + button) in a
+  // separate div with z-index:30 (above the canvas at z-index:20).
+  // The end screen background (rgba overlay) stays at z-index:10 (behind canvas).
+  // The score/button container sits at z-index:30 (in front of canvas).
   const endScreenDiv = document.createElement('div');
   endScreenDiv.setAttribute('data-screen', 'end');
   endScreenDiv.style.cssText = [
@@ -292,26 +306,54 @@ export function initRenderer(canvasId: string): void {
     'left:0',
     'width:100%',
     'height:100%',
-    'background:rgba(0,0,0,0.8)',
-    'color:#fff',
-    'flex-direction:column',
-    'justify-content:center',
-    'align-items:center',
-    'font-family:monospace',
     'z-index:10',
+    'pointer-events:none',
   ].join(';');
   endScreenDiv.style.display = 'none';
   document.body.appendChild(endScreenDiv);
 
+  // Background layer: behind the canvas (z-index:10 on the parent, background
+  // fills the div, displayed below the canvas at z-index:20)
+  const endBgLayer = document.createElement('div');
+  endBgLayer.style.cssText = [
+    'position:absolute',
+    'top:0',
+    'left:0',
+    'width:100%',
+    'height:100%',
+    'background:rgba(0,0,0,0.8)',
+  ].join(';');
+  endScreenDiv.appendChild(endBgLayer);
+
+  // Foreground layer: above the canvas (z-index:30 > canvas z-index:20)
+  // Contains the title, score and Play Again button.
+  const endFgLayer = document.createElement('div');
+  endFgLayer.style.cssText = [
+    'position:fixed',
+    'top:0',
+    'left:0',
+    'width:100%',
+    'height:100%',
+    'display:none',
+    'flex-direction:column',
+    'justify-content:center',
+    'align-items:center',
+    'font-family:monospace',
+    'color:#fff',
+    'z-index:30',
+    'pointer-events:auto',
+  ].join(';');
+  document.body.appendChild(endFgLayer);
+
   const endTitle = document.createElement('div');
   endTitle.style.cssText = 'font-size:36px;font-weight:bold;margin-bottom:20px';
   endTitle.textContent = 'GAME OVER';
-  endScreenDiv.appendChild(endTitle);
+  endFgLayer.appendChild(endTitle);
 
   const endScoreEl = document.createElement('div');
   endScoreEl.setAttribute('data-score-display', 'true');
   endScoreEl.style.cssText = 'font-size:28px;font-weight:bold';
-  endScreenDiv.appendChild(endScoreEl);
+  endFgLayer.appendChild(endScoreEl);
 
   // Play Again button
   const playAgainBtn = document.createElement('button');
@@ -329,16 +371,18 @@ export function initRenderer(canvasId: string): void {
     'cursor:pointer',
     'box-shadow:0 4px 16px rgba(0,0,0,0.5)',
   ].join(';');
-  endScreenDiv.appendChild(playAgainBtn);
+  endFgLayer.appendChild(playAgainBtn);
 
   function showEndScreen(win: boolean): void {
     endTitle.textContent = win ? 'YOU WIN!' : 'GAME OVER';
     endScoreEl.textContent = 'Score: ' + String(score);
-    endScreenDiv.style.display = 'flex';
+    endScreenDiv.style.display = 'block';
+    endFgLayer.style.display = 'flex';
   }
 
   function hideEndScreen(): void {
     endScreenDiv.style.display = 'none';
+    endFgLayer.style.display = 'none';
   }
 
   function draw(currentElapsedMs: number): void {
