@@ -520,3 +520,5 @@
 {"op":"status","id":"d361b569-cc4f-4f96-9a1f-b0801f947e59","status":"superseded"}
 {"op":"node","node":{"id":"18654e46-dad0-4563-a460-0c812b502531","graph":"exploration","kind":"challenge-dismissal","title":"challenge-dismissal of 2550f041-11fd-45b2-9690-66770d8fcf79","payload":{"challengeId":"2550f041-11fd-45b2-9690-66770d8fcf79","by":"tjgionet","reason":"Answered: J-22 5 keeps the place of each ball and bumper in the court.","at":"2026-12-29T18:42:52.335Z"},"status":"open"}}
 {"op":"status","id":"2550f041-11fd-45b2-9690-66770d8fcf79","status":"superseded"}
+{"op":"node","node":{"id":"48e197c5-ed4d-43b8-934e-f54cd734ed85","graph":"exploration","kind":"challenge-dismissal","title":"challenge-dismissal of 0300f313-1982-4609-ba33-0fc648c46b03","payload":{"challengeId":"0300f313-1982-4609-ba33-0fc648c46b03","by":"tjgionet","reason":"Answered: J-24 1 and 2 measure the drag in pixels on the screen, on a small and a large court.","at":"2026-12-29T18:43:29.682Z"},"status":"open"}}
+{"op":"status","id":"0300f313-1982-4609-ba33-0fc648c46b03","status":"superseded"}
