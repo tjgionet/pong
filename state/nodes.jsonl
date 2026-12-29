@@ -504,3 +504,5 @@
 {"op":"status","id":"f16ee810-35b3-4725-8c18-a5bf8a53a345","status":"superseded"}
 {"op":"node","node":{"id":"0eae7bb3-8fd6-4cee-a8fc-172aacc4f978","graph":"exploration","kind":"challenge-dismissal","title":"challenge-dismissal of 87140d9c-273a-4cc4-9936-9bfcb2c3f3c1","payload":{"challengeId":"87140d9c-273a-4cc4-9936-9bfcb2c3f3c1","by":"tjgionet","reason":"Answered: J-19 8 now states only the 45 degree limit; that the two directions differ is J-13's.","at":"2026-12-29T18:41:04.748Z"},"status":"open"}}
 {"op":"status","id":"87140d9c-273a-4cc4-9936-9bfcb2c3f3c1","status":"superseded"}
+{"op":"node","node":{"id":"801a9369-a10d-4a66-9c42-bf4899936ff8","graph":"exploration","kind":"challenge-dismissal","title":"challenge-dismissal of dc42080b-96e8-4c7a-b4ad-ed756495c8a3","payload":{"challengeId":"dc42080b-96e8-4c7a-b4ad-ed756495c8a3","by":"tjgionet","reason":"Answered: the crossing time is J-18's, at 0, 35 and 45 degrees to both sides; J-19 no longer repeats it.","at":"2026-12-29T18:41:40.978Z"},"status":"open"}}
+{"op":"status","id":"dc42080b-96e8-4c7a-b4ad-ed756495c8a3","status":"superseded"}
