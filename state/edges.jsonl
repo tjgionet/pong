@@ -251,3 +251,16 @@
 {"op":"edge","edge":{"src":"J-18#16","dst":"J-11#9","kind":"supersedes"}}
 {"op":"edge","edge":{"src":"J-18#13","dst":"J-13#10","kind":"supersedes"}}
 {"op":"edge","edge":{"src":"tests/J-17/speed-ramp.spec.ts","dst":"J-17","kind":"proves"}}
+{"op":"edge","edge":{"src":"4b5d8dcb-6874-4f12-95de-56ddeee12846","dst":"J-19#1","kind":"challenges"}}
+{"op":"edge","edge":{"src":"f16ee810-35b3-4725-8c18-a5bf8a53a345","dst":"J-19#7","kind":"challenges"}}
+{"op":"edge","edge":{"src":"7b67d990-7122-456f-acd6-a599b39f660e","dst":"J-19#10","kind":"challenges"}}
+{"op":"edge","edge":{"src":"87140d9c-273a-4cc4-9936-9bfcb2c3f3c1","dst":"J-19#11","kind":"challenges"}}
+{"op":"edge","edge":{"src":"dc42080b-96e8-4c7a-b4ad-ed756495c8a3","dst":"J-19#13","kind":"challenges"}}
+{"op":"edge","edge":{"src":"6889cc44-c03c-4402-b30c-25f336727dbd","dst":"J-20#1","kind":"challenges"}}
+{"op":"edge","edge":{"src":"1844c10a-c102-4bab-92f6-8c414057fa3a","dst":"J-20#2","kind":"challenges"}}
+{"op":"edge","edge":{"src":"618290c5-e610-4b55-8a8f-3d2623d8c8ee","dst":"J-21#1","kind":"challenges"}}
+{"op":"edge","edge":{"src":"d361b569-cc4f-4f96-9a1f-b0801f947e59","dst":"J-21#2","kind":"challenges"}}
+{"op":"edge","edge":{"src":"2550f041-11fd-45b2-9690-66770d8fcf79","dst":"J-22#3","kind":"challenges"}}
+{"op":"edge","edge":{"src":"719c6d68-3fe9-42d4-81d4-086cf755107f","dst":"J-23#1","kind":"challenges"}}
+{"op":"edge","edge":{"src":"970148f1-29de-4539-8fdd-e3586a36a8d8","dst":"J-24#1","kind":"challenges"}}
+{"op":"edge","edge":{"src":"0300f313-1982-4609-ba33-0fc648c46b03","dst":"J-24#1","kind":"challenges"}}
