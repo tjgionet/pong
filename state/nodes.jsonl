@@ -402,3 +402,5 @@
 {"op":"status","id":"9439d657-fe47-41f7-a96d-3ec6837ef161","status":"superseded"}
 {"op":"node","node":{"id":"b0782a04-717f-4a8d-af24-fb92926566c1","graph":"exploration","kind":"challenge-dismissal","title":"challenge-dismissal of 623ef0b1-3886-4b0f-a4f0-f8038213133e","payload":{"challengeId":"623ef0b1-3886-4b0f-a4f0-f8038213133e","by":"tjgionet","reason":"Already settled: the plan lists this earlier rule as replaced, so its test changes with it, with the owner's yes.","at":"2026-12-29T11:23:17.068Z"},"status":"open"}}
 {"op":"status","id":"623ef0b1-3886-4b0f-a4f0-f8038213133e","status":"superseded"}
+{"op":"node","node":{"id":"de68dd26-c53f-4c3a-b87c-532beb1ed5f4","graph":"exploration","kind":"challenge-dismissal","title":"challenge-dismissal of 34c76af2-a981-4980-8687-0f536ba41141","payload":{"challengeId":"34c76af2-a981-4980-8687-0f536ba41141","by":"tjgionet","reason":"Already covered: J-14 fixes the first ball's speed by the 3 seconds it takes to cross the screen.","at":"2026-12-29T11:23:32.374Z"},"status":"open"}}
+{"op":"status","id":"34c76af2-a981-4980-8687-0f536ba41141","status":"superseded"}
