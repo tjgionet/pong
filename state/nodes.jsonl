@@ -553,3 +553,5 @@
 {"op":"status","id":"cb15e985-1095-4548-8144-6af658b72b4e","status":"superseded"}
 {"op":"node","node":{"id":"2f50fb48-5af5-427d-aa31-5a421debc27b","graph":"exploration","kind":"challenge-dismissal","title":"challenge-dismissal of b409983a-638f-4e5b-a597-cad576681af4","payload":{"challengeId":"b409983a-638f-4e5b-a597-cad576681af4","by":"tjgionet","reason":"Answered: J-21 1 keeps the clock, which the score is read from, and J-21 2 now keeps the lives.","at":"2026-12-29T18:52:41.244Z"},"status":"open"}}
 {"op":"status","id":"b409983a-638f-4e5b-a597-cad576681af4","status":"superseded"}
+{"op":"node","node":{"id":"13b2c6ed-1efb-4eba-be0f-2d17fe85626e","graph":"exploration","kind":"challenge-dismissal","title":"challenge-dismissal of 9d6259a8-354f-4fad-b8da-fdd1814c8cf4","payload":{"challengeId":"9d6259a8-354f-4fad-b8da-fdd1814c8cf4","by":"tjgionet","reason":"Covered: J-20 2 counts the returns to the left, to the right and beyond 30 degrees.","at":"2026-12-29T18:52:45.905Z"},"status":"open"}}
+{"op":"status","id":"9d6259a8-354f-4fad-b8da-fdd1814c8cf4","status":"superseded"}
