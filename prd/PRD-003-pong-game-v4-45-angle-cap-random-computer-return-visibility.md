@@ -38,11 +38,11 @@ Requires: J-18, J-7. Anchors: `src/`.
 Requires: J-18. Anchors: `src/`.
 
 - While the page is hidden the game's clock stands still: after 30 seconds hidden it shows the time it showed when the page was hidden [subject: clock stands still while hidden; serves 3]
-- While the page is hidden no ball moves, and when it is shown again each ball goes on from the same place with the same velocity [subject: balls stand still while hidden; serves 3]
+- While the page is hidden no ball moves and no life is lost, and when it is shown again each ball goes on from the same place with the same velocity [subject: balls stand still while hidden; serves 3]
 - A page hidden at 29 seconds of play for 10 seconds shows no obstacle when it is shown again; the first obstacle appears after one more second of play [subject: obstacles wait while hidden; serves 3]
 - When the page is hidden while the next ball is waited for, that ball starts only after the rest of the wait has passed with the page shown [subject: wait for the next ball stands still while hidden; serves 3]
 - When the page is shown again the game goes on at once, with no key or touch [subject: game goes on at once when shown again; serves 3]
-- A movement key held when the page is hidden does not move the player's bumper after the page is shown again, until a key is pressed again [subject: held key ends when the page is hidden; serves 3, 5]
+- A movement key held or a finger dragging when the page is hidden does not move the player's bumper after the page is shown again, until a key is pressed or the screen is touched again [subject: held key or finger ends when the page is hidden; serves 3, 5, 6]
 
 ### J-22 The whole court fits every screen
 Requires: J-2. Anchors: `src/`.
@@ -51,7 +51,7 @@ Requires: J-2. Anchors: `src/`.
 - On screens of 360 by 640, 400 by 700, 740 by 360 and 1280 by 720 pixels, the court is shown 2 wide to 3 high [subject: court shown 2 wide to 3 high; serves 4]
 - On screens of 360 by 640, 400 by 700, 740 by 360 and 1280 by 720 pixels, the court touches two opposite edges of the screen, within 2 pixels [subject: court is the largest that fits; serves 4]
 - When the screen's size or direction changes during a game, the whole court can be seen on the screen's new size [subject: court fits again after a size change; serves 4]
-- When the screen's size or direction changes during a game, the clock, the lives, and the place of each ball and bumper in the court stay as they were [subject: size change keeps the game; serves 4]
+- When the screen's size or direction changes during a game, the clock, the lives, and the place of each ball, bumper and obstacle in the court stay as they were [subject: size change keeps the game; serves 4]
 
 ### J-23 A held key moves the bumper at one steady speed
 Requires: J-3. Anchors: `src/`.
