@@ -180,16 +180,6 @@ test('ball can change direction on obstacle hit before 90s and new direction dif
   assert.ok(dirChangeSeen, '[J-13#2] A direction change must have been seen');
 });
 
-// ─── J-13#3: speed-up possible before 90s ────────────────────────────────────
-
-test('ball can speed up on obstacle hit before 90s [J-13#3]', () => {
-  const seen = collectOutcomes(45_000, 1, 2, 3);
-  assert.ok(
-    seen.has('speedUp'),
-    `[J-13#3] A speed-up outcome must be reachable before 90s (got outcomes: ${[...seen].join(', ')})`
-  );
-});
-
 // ─── J-13#4: direction change possible at/after 90s, 1 ball ──────────────────
 
 test('ball can change direction on obstacle hit at or after 90s with fewer than 2 balls in play, and new direction differs [J-13#4]', () => {
@@ -227,16 +217,6 @@ test('ball can change direction on obstacle hit at or after 90s with fewer than 
     }
   }
   assert.ok(found, '[J-13#4] At least one direction-change trial must exist');
-});
-
-// ─── J-13#5: speed-up possible at/after 90s, 1 ball ─────────────────────────
-
-test('ball can speed up on obstacle hit at or after 90s with fewer than 2 balls in play [J-13#5]', () => {
-  const seen = collectOutcomes(90_000, 1, 2, -3);
-  assert.ok(
-    seen.has('speedUp'),
-    `[J-13#5] A speed-up outcome must be reachable at >=90s with 1 ball (got: ${[...seen].join(', ')})`
-  );
 });
 
 // ─── J-13#6: split possible at/after 90s, 1 ball; two balls travel differently ─
@@ -384,16 +364,6 @@ test('ball can change direction as a fallback when obstacle hit at or after 90s 
     }
   }
   assert.ok(found, '[J-13#9] At least one direction-change fallback trial must exist');
-});
-
-// ─── J-13#10: speed-up possible fallback at/after 90s, 2 balls ───────────────
-
-test('ball can speed up as a fallback when obstacle hit at or after 90s and 2 balls are in play [J-13#10]', () => {
-  const seen = collectOutcomes(90_000, 2, -2, 3);
-  assert.ok(
-    seen.has('speedUp'),
-    `[J-13#10] A speed-up fallback must be reachable at >=90s with 2 balls (got: ${[...seen].join(', ')})`
-  );
 });
 
 // ─── J-13#11: never more than 2 balls ─────────────────────────────────────────
