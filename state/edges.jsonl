@@ -207,3 +207,4 @@
 {"op":"edge","edge":{"src":"tests/J-16/fireworks-endscreen.spec.ts","dst":"J-16","kind":"proves"}}
 {"op":"edge","edge":{"src":"J-18#3","dst":"J-8#2","kind":"supersedes"}}
 {"op":"edge","edge":{"src":"J-18#4","dst":"J-8#1","kind":"supersedes"}}
+{"op":"edge","edge":{"src":"J-18#7","dst":"J-13#3","kind":"supersedes"}}
