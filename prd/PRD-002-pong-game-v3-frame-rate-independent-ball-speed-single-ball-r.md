@@ -4,10 +4,11 @@ Outcome: outcomes/pong-game-v3.md in tjgionet/minimum-viable-factory, approved b
 Personas: child aged 5 and up, Android phone user, desktop user
 
 ## Done when
-- The ball's pace is the same on every screen: at the start of a game it takes about 3 seconds to cross the height of the play area, whether the screen refreshes 60, 90 or 120 times a second.
+- The ball's pace is the same on every screen: at the start of a game it takes about 3 seconds to cross the height of the play area, whether the screen refreshes 60, 90 or 120 times a second. This is measured as if the ball went straight down; a ball that starts at an angle has the same speed and may take longer.
 - While a ball is still in play, no new ball starts; once none is left and the player has lives, one new ball starts.
 - When the player wins, the fireworks are drawn in front of the end screen, in full brightness, and the score and the Play Again button can still be read and used.
 - The computer's bumper has no speed that changes with time: from the start of a game to its end it lines up with the ball it tracks and returns it. This replaces version 2's rule that it gets faster.
+- Every new ball, at the start of a game and after a lost life, leaves the computer's bumper at the top at a random angle of up to 70° either side of straight down, the same angles the player's bumper can give. This replaces version 2's rules that a new ball starts straight down.
 
 ## Jobs
 
@@ -28,8 +29,8 @@ Requires: J-13. Anchors: `src/`.
 - While at least one ball is still in play, no new ball is introduced; a new ball starts only after the count of balls in play reaches zero [subject: no new ball while any ball in play; serves 2]
 - When two balls are in play and one exits while the other remains, no new ball starts until the second ball also exits [subject: no new ball while second ball still in play; serves 2]
 - After all balls have left play and the player has at least one life remaining, exactly one new ball starts [subject: one new ball starts after all balls gone; serves 2]
-- The new ball starts at the top of the play area, horizontally centred [subject: new ball spawn position top centred; serves 2]
-- The new ball leaves the computer's bumper at a random angle of up to 70° either side of straight down, matching the angles the player's bumper can produce; vx may be non-zero [subject: new ball spawn angle random up to 70 degrees; replaces J-15#4; serves 2]
+- Every new ball, at the start of a game and after a lost life, starts at the top of the play area, horizontally centred [subject: new ball spawn position top centred; serves 5]
+- Every new ball, at the start of a game and after a lost life, leaves the computer's bumper at a random angle of up to 70° either side of straight down [subject: new ball spawn angle random up to 70 degrees; replaces J-5#1, J-5#2; serves 5]
 - The speed of the new ball equals the speed the last ball had when it was lost [subject: new ball spawn speed matches last lost ball; serves 2]
 
 ### J-16 Fireworks drawn in front of end screen at full brightness, with score and Play Again readable
@@ -44,5 +45,5 @@ Requires: J-11. Anchors: `src/`.
 ### J-17 Remove computer bumper speed ramp: bumper aligns with ball at constant speed from start to end
 Requires: J-8. Anchors: `src/`.
 
-- The data-computer-speed attribute holds the same constant value at elapsed times of 0, 20, 40, 60, 80, 100, and 120 seconds [subject: computer bumper speed constant throughout game; replaces J-17#4; serves 4]
-- The computer bumper lines up with the ball it tracks from the start of a game to its end, returning the ball, with no speed value that grows over time [subject: computer bumper aligns with ball no ramp; replaces J-17#5; serves 4]
+- The data-computer-speed attribute holds the same constant value at elapsed times of 0, 20, 40, 60, 80, 100, and 120 seconds [subject: computer bumper speed constant throughout game; replaces J-8#3, J-8#4, J-11#10; serves 4]
+- The computer bumper lines up with the ball it tracks from the start of a game to its end, returning the ball, with no speed value that grows over time [subject: computer bumper aligns with ball no ramp; serves 4]
