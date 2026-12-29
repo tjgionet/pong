@@ -545,3 +545,5 @@
 {"op":"status","id":"4e396410-622a-4a3b-8978-f71b0c609a02","status":"superseded"}
 {"op":"node","node":{"id":"3cee3e4c-fdad-4225-8498-48c5047e31bd","graph":"exploration","kind":"challenge-dismissal","title":"challenge-dismissal of 16fcb511-ed34-4505-aa85-669b26ee0fc2","payload":{"challengeId":"16fcb511-ed34-4505-aa85-669b26ee0fc2","by":"tjgionet","reason":"Both hold: J-5 3 checks the speed, J-19 9 checks the angle, and its tag says it refines J-5 3.","at":"2026-12-29T18:51:49.312Z"},"status":"open"}}
 {"op":"status","id":"16fcb511-ed34-4505-aa85-669b26ee0fc2","status":"superseded"}
+{"op":"node","node":{"id":"85152773-00ed-403d-ae72-ff5806ad0652","graph":"exploration","kind":"challenge-dismissal","title":"challenge-dismissal of ab2f234f-b181-4d13-87ce-4289a3cd540f","payload":{"challengeId":"ab2f234f-b181-4d13-87ce-4289a3cd540f","by":"tjgionet","reason":"Covered: the angle of every new ball is J-15's, criteria 5 and 6, at 45 degrees.","at":"2026-12-29T18:51:57.251Z"},"status":"open"}}
+{"op":"status","id":"ab2f234f-b181-4d13-87ce-4289a3cd540f","status":"superseded"}
