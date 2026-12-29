@@ -516,3 +516,5 @@
 {"op":"status","id":"719c6d68-3fe9-42d4-81d4-086cf755107f","status":"superseded"}
 {"op":"node","node":{"id":"75908b6e-a16e-4a75-b36a-4a20cbb5cdd2","graph":"exploration","kind":"challenge-dismissal","title":"challenge-dismissal of 970148f1-29de-4539-8fdd-e3586a36a8d8","payload":{"challengeId":"970148f1-29de-4539-8fdd-e3586a36a8d8","by":"tjgionet","reason":"Answered: J-24 3 keeps the bumper inside the court.","at":"2026-12-29T18:42:43.760Z"},"status":"open"}}
 {"op":"status","id":"970148f1-29de-4539-8fdd-e3586a36a8d8","status":"superseded"}
+{"op":"node","node":{"id":"1ea1f92f-9dea-4475-bdab-38f787084e7c","graph":"exploration","kind":"challenge-dismissal","title":"challenge-dismissal of d361b569-cc4f-4f96-9a1f-b0801f947e59","payload":{"challengeId":"d361b569-cc4f-4f96-9a1f-b0801f947e59","by":"tjgionet","reason":"Answered: J-21 6 says a key held when the page is hidden moves nothing afterwards.","at":"2026-12-29T18:42:47.569Z"},"status":"open"}}
+{"op":"status","id":"d361b569-cc4f-4f96-9a1f-b0801f947e59","status":"superseded"}
