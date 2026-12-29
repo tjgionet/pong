@@ -551,3 +551,5 @@
 {"op":"status","id":"03997cec-5e7b-4011-b04b-77999971b9e6","status":"superseded"}
 {"op":"node","node":{"id":"b2a5256d-df20-4e47-a7c6-fd0de0bf6d4e","graph":"exploration","kind":"challenge-dismissal","title":"challenge-dismissal of cb15e985-1095-4548-8144-6af658b72b4e","payload":{"challengeId":"cb15e985-1095-4548-8144-6af658b72b4e","by":"tjgionet","reason":"One test can check it: three counts over the same 40 returns.","at":"2026-12-29T18:52:34.673Z"},"status":"open"}}
 {"op":"status","id":"cb15e985-1095-4548-8144-6af658b72b4e","status":"superseded"}
+{"op":"node","node":{"id":"2f50fb48-5af5-427d-aa31-5a421debc27b","graph":"exploration","kind":"challenge-dismissal","title":"challenge-dismissal of b409983a-638f-4e5b-a597-cad576681af4","payload":{"challengeId":"b409983a-638f-4e5b-a597-cad576681af4","by":"tjgionet","reason":"Answered: J-21 1 keeps the clock, which the score is read from, and J-21 2 now keeps the lives.","at":"2026-12-29T18:52:41.244Z"},"status":"open"}}
+{"op":"status","id":"b409983a-638f-4e5b-a597-cad576681af4","status":"superseded"}
