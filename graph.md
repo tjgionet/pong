@@ -26,7 +26,7 @@ The product's PRD graph. Status is a cache: the factory's proof query decides wh
 | J-11 | Win condition: surviving 2 full minutes ends game with fireworks | J-9, J-10 | `src/` | delivered |
 | J-12 | Obstacles: appear at 30s, 60s, 90s and persist until game ends | J-9 | `src/` | delivered |
 | J-13 | Obstacle collision effects: random direction, speed-up, and ball split (90s+) | J-12 | `src/` | delivered |
-| J-14 | Frame-rate-independent ball speed: constant pace at 60, 90, and 120 Hz | J-8 | `src/` | open |
-| J-15 | Ball respawn only after all balls have left play | J-13 | `src/` | open |
+| J-18 | The ball takes the same time from top to bottom on every device and at every angle | J-8, J-11, J-13 | `src/` | open |
+| J-15 | Ball respawn only after all balls have left play | J-18 | `src/` | open |
 | J-16 | Fireworks drawn in front of end screen at full brightness, with score and Play Again readable | J-11 | `src/` | open |
 | J-17 | Remove computer bumper speed ramp: bumper aligns with ball at constant speed from start to end | J-8 | `src/` | open |
