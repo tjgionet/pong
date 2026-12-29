@@ -317,3 +317,4 @@
 {"op":"edge","edge":{"src":"0691d9dd-ee70-4af4-8187-13679a20a4cb","dst":"198c72fa-c704-49b9-8962-7e4d7bb6f558","kind":"supersedes"}}
 {"op":"edge","edge":{"src":"d2519c62-381e-4599-97ad-a57cc7828f27","dst":"bc11ccfc-a215-4a02-bca2-d556882f3403","kind":"supersedes"}}
 {"op":"edge","edge":{"src":"d0a2ee98-b56d-48c8-b3ac-834026d45a38","dst":"25781234-3b39-4585-a10e-3bcdea0df481","kind":"supersedes"}}
+{"op":"edge","edge":{"src":"tests/J-18/vertical-speed.spec.ts","dst":"J-18","kind":"proves"}}
