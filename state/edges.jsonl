@@ -144,3 +144,13 @@
 {"op":"edge","edge":{"src":"tests/J-11/win.spec.ts","dst":"J-11","kind":"proves"}}
 {"op":"edge","edge":{"src":"tests/J-13/obstacleCollision.test.ts","dst":"J-13","kind":"proves"}}
 {"op":"edge","edge":{"src":"tests/J-13/in-the-game.spec.ts","dst":"J-13","kind":"proves"}}
+{"op":"edge","edge":{"src":"5be864af-9d5a-4ef9-b868-61fdeb50cab7","dst":"J-14#1","kind":"challenges"}}
+{"op":"edge","edge":{"src":"1a985bd1-4253-4e3c-bbb5-c70c6736e18b","dst":"J-14#2","kind":"challenges"}}
+{"op":"edge","edge":{"src":"be0b589e-79e9-4395-95c5-0f3db495d917","dst":"J-15#1","kind":"challenges"}}
+{"op":"edge","edge":{"src":"df92c880-9262-4192-a6bb-3cd30d355f7a","dst":"J-15#1","kind":"challenges"}}
+{"op":"edge","edge":{"src":"a0ebbf60-e21b-455e-ad0e-d424cfbbc3b0","dst":"J-16#1","kind":"challenges"}}
+{"op":"edge","edge":{"src":"3f04fdb1-26cb-4177-bccb-dcfc6418d01c","dst":"J-17#1","kind":"challenges"}}
+{"op":"edge","edge":{"src":"28dd0afd-342f-44db-a54f-6256cc94fe89","dst":"J-17#1","kind":"challenges"}}
+{"op":"edge","edge":{"src":"e6e6b3b9-46f1-4df1-bc2c-c0ff8666e016","dst":"J-17#2","kind":"challenges"}}
+{"op":"edge","edge":{"src":"55a352f2-926f-4c3a-96f4-09b8e28ed70c","dst":"J-17#3","kind":"challenges"}}
+{"op":"edge","edge":{"src":"1e8c86ef-6903-4728-88cf-49482ae663d6","dst":"J-17#4","kind":"challenges"}}
