@@ -563,3 +563,5 @@
 {"op":"status","id":"936cf92e-16cc-4147-afab-e11c6757a531","status":"superseded"}
 {"op":"node","node":{"id":"38457c01-47ea-4f29-adf7-7c8733d2150f","graph":"exploration","kind":"challenge-dismissal","title":"challenge-dismissal of ff877454-fc92-4f8e-8a7b-e2291674e999","payload":{"challengeId":"ff877454-fc92-4f8e-8a7b-e2291674e999","by":"tjgionet","reason":"One test can check it: a table of four screen sizes.","at":"2026-12-29T18:53:34.975Z"},"status":"open"}}
 {"op":"status","id":"ff877454-fc92-4f8e-8a7b-e2291674e999","status":"superseded"}
+{"op":"node","node":{"id":"f2271dcb-14b7-42c3-9b5f-e722b17154a1","graph":"exploration","kind":"challenge-dismissal","title":"challenge-dismissal of f047ac7a-4a53-49fd-8b18-4e8aca7d1f80","payload":{"challengeId":"f047ac7a-4a53-49fd-8b18-4e8aca7d1f80","by":"tjgionet","reason":"One test can check it: a table of four screen sizes.","at":"2026-12-29T18:53:39.091Z"},"status":"open"}}
+{"op":"status","id":"f047ac7a-4a53-49fd-8b18-4e8aca7d1f80","status":"superseded"}
