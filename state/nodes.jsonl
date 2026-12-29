@@ -408,3 +408,5 @@
 {"op":"status","id":"4e804abe-16b4-4154-9814-bafb8550dec8","status":"superseded"}
 {"op":"node","node":{"id":"17f43f4f-4cbe-40f7-932d-b70c07beb08d","graph":"exploration","kind":"challenge-dismissal","title":"challenge-dismissal of 0cf1cf93-ffa3-40fe-90b6-2dc8ed600f11","payload":{"challengeId":"0cf1cf93-ffa3-40fe-90b6-2dc8ed600f11","by":"tjgionet","reason":"Already settled: the plan lists this earlier rule as replaced, so its test changes with it, with the owner's yes.","at":"2026-12-29T11:23:55.394Z"},"status":"open"}}
 {"op":"status","id":"0cf1cf93-ffa3-40fe-90b6-2dc8ed600f11","status":"superseded"}
+{"op":"node","node":{"id":"79b2002f-1ea6-4b8f-9e70-2445c3215e27","graph":"exploration","kind":"challenge-dismissal","title":"challenge-dismissal of 9c18db90-952a-41a2-aaed-1dfff066ac71","payload":{"challengeId":"9c18db90-952a-41a2-aaed-1dfff066ac71","by":"tjgionet","reason":"Settled in the plan (Pong pull request 66): equal steps and the 20-second timing are now two rules.","at":"2026-12-29T11:23:59.815Z"},"status":"open"}}
+{"op":"status","id":"9c18db90-952a-41a2-aaed-1dfff066ac71","status":"superseded"}
