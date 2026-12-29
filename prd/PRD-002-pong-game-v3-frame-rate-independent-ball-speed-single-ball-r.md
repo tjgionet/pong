@@ -21,7 +21,8 @@ Requires: J-8. Anchors: `src/`.
 - At game start on a 60 Hz screen the crossing time is between 2 and 4 seconds [subject: ball speed crossing time 2-to-4s at 60 hz; serves 1]
 - At game start on a 90 Hz screen the crossing time is between 2 and 4 seconds [subject: ball speed crossing time 2-to-4s at 90 hz; serves 1]
 - At game start on a 120 Hz screen the crossing time is between 2 and 4 seconds [subject: ball speed crossing time 2-to-4s at 120 hz; serves 1]
-- Ball speed increases in equal discrete steps with one step every 20 seconds of elapsed time, so the reported data-ball-speed is the same throughout each 20-second interval and jumps to the next level at the interval boundary [subject: ball speed equal steps every 20 seconds; serves 1]
+- The ball's speed goes up at 20, 40, 60, 80 and 100 seconds of elapsed time, and does not change with time between those moments [subject: ball speed changes only at 20 second marks; serves 1]
+- Each time the ball's speed goes up with time, it goes up by the same amount [subject: ball speed steps are equal; serves 1]
 
 ### J-15 Ball respawn only after all balls have left play
 Requires: J-13. Anchors: `src/`.
@@ -30,13 +31,14 @@ Requires: J-13. Anchors: `src/`.
 - When two balls are in play and one exits while the other remains, no new ball starts until the second ball also exits [subject: no new ball while second ball still in play; serves 2]
 - After all balls have left play and the player has at least one life remaining, exactly one new ball starts [subject: one new ball starts after all balls gone; serves 2]
 - Every new ball, at the start of a game and after a lost life, starts at the top of the play area, horizontally centred [subject: new ball spawn position top centred; serves 5]
-- Every new ball, at the start of a game and after a lost life, leaves the computer's bumper at a random angle of up to 70° either side of straight down [subject: new ball spawn angle random up to 70 degrees; replaces J-5#1, J-5#2; serves 5]
+- At the start of a game the ball leaves the computer's bumper at a random angle of up to 70° either side of straight down [subject: first ball angle random up to 70 degrees; replaces J-5#1; serves 5]
+- After a lost life the new ball leaves the computer's bumper at a random angle of up to 70° either side of straight down [subject: next ball angle random up to 70 degrees; replaces J-5#2; serves 5]
 - The speed of the new ball equals the speed the last ball had when it was lost [subject: new ball spawn speed matches last lost ball; serves 2]
 
 ### J-16 Fireworks drawn in front of end screen at full brightness, with score and Play Again readable
 Requires: J-11. Anchors: `src/`.
 
-- When the player wins, the fireworks animation element has a z-order that places it in front of (above) the end screen overlay so the fireworks are not obscured [subject: fireworks z-order above end screen overlay; serves 3]
+- When the player wins, the fireworks can be seen in front of the end screen: no part of the end screen except the score and the Play Again button covers them [subject: fireworks seen in front of end screen; serves 3]
 - When the player wins, the fireworks animation is rendered at full brightness with no opacity or filter reduction applied to it [subject: fireworks full brightness no opacity reduction; serves 3]
 - When the player wins and fireworks are shown, the score value and the Play Again button have a z-order that places them in front of (above) the fireworks element so they are not obscured by it [subject: score and play-again z-order above fireworks; serves 3]
 - When the player wins and fireworks are shown, the score value remains visible on screen [subject: score visible during win fireworks; serves 3]
