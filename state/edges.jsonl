@@ -195,3 +195,4 @@
 {"op":"edge","edge":{"src":"9c18db90-952a-41a2-aaed-1dfff066ac71","dst":"J-14#7","kind":"challenges"}}
 {"op":"edge","edge":{"src":"a7be75c9-9c31-42e9-bab7-57db2c5a763a","dst":"J-14#2","kind":"challenges"}}
 {"op":"edge","edge":{"src":"3dd2ebd5-0fc9-404a-aff4-cd9cdbab4a3f","dst":"J-16#1","kind":"challenges"}}
+{"op":"edge","edge":{"src":"10ad70dd-e8fe-4782-b10c-82c91ffa99ea","dst":"9bf1aa5b-8b71-4569-9f81-96c16e0d9ba2","kind":"supersedes"}}
