@@ -4,24 +4,31 @@ Outcome: outcomes/pong-game-v3.md in tjgionet/minimum-viable-factory, approved b
 Personas: child aged 5 and up, Android phone user, desktop user
 
 ## Done when
-- The ball's pace is the same on every screen: at the start of a game it takes about 3 seconds to cross the height of the play area, whether the screen refreshes 60, 90 or 120 times a second. This is measured as if the ball went straight down; a ball that starts at an angle has the same speed and may take longer.
+- A ball takes the same time to go from the top of the play area to the bottom on every device and at every angle: its vertical speed is the same, and only its sideways speed differs. At the start of a game that time is about 3 seconds.
 - While a ball is still in play, no new ball starts; once none is left and the player has lives, one new ball starts.
 - When the player wins, the fireworks are drawn in front of the end screen, in full brightness, and the score and the Play Again button can still be read and used.
 - The computer's bumper has no speed that changes with time: from the start of a game to its end it lines up with the ball it tracks and returns it.
 - Every new ball, at the start of a game and after a lost life, leaves the computer's bumper at the top at a random angle of up to 70° either side of straight down, the same angles the player's bumper can give.
+- The ball's vertical speed goes up by the same amount at 20, 40, 60, 80 and 100 seconds, to about twice what it was at the start. Nothing else changes it: not a bounce, an obstacle, a split or a lost life.
+- Hitting an obstacle sends the ball in a random direction or, only at 90 seconds or later, splits it into two.
 
 ## Jobs
 
-### J-14 Frame-rate-independent ball speed: constant pace at 60, 90, and 120 Hz
-Requires: J-8. Anchors: `src/`.
+### J-18 The ball takes the same time from top to bottom on every device and at every angle
+Requires: J-8, J-11, J-13. Anchors: `src/`.
 
-- The ball's position is updated each frame by multiplying its velocity by the number of wall-clock milliseconds elapsed since the last frame, so the refresh rate does not affect distance travelled per second [subject: ball position uses wall-clock delta-ms per frame; serves 1]
-- At the start of a game a ball going straight down takes between 2 and 4 seconds to cross the height of the play area, and the same time on screens that refresh 60, 90 and 120 times a second [subject: ball crossing time about 3s on every screen; serves 1]
-- The ball's speed goes up at 20, 40, 60, 80 and 100 seconds of elapsed time, and does not change with time between those moments [subject: ball speed changes only at 20 second marks; serves 1]
-- Each time the ball's speed goes up with time, it goes up by the same amount [subject: ball speed steps are equal; serves 1]
+- A ball takes the same time to go from the top of the play area to the bottom on screens that refresh 60, 90 and 120 times a second [subject: ball crossing time same at every refresh rate; serves 1]
+- A ball moving at 35° or 70° to either side takes the same time to go from the top of the play area to the bottom as a ball going straight down [subject: ball crossing time same at every angle; serves 1]
+- At the start of a game the ball takes between 2.7 and 3.3 seconds to go from the top of the play area to the bottom [subject: ball crossing time about 3 seconds at the start; replaces J-8#2; serves 1]
+- The ball's vertical speed goes up at 20, 40, 60, 80 and 100 seconds after game start, and time does not change it between those moments [subject: ball vertical speed goes up every 20 seconds; replaces J-8#1; serves 6]
+- Each time the ball's vertical speed goes up it goes up by the same amount, and after 100 seconds it is between 1.9 and 2.1 times what it was at the start [subject: ball vertical speed steps are equal and reach double; serves 6]
+- A ball that bounces off the player's bumper, the computer's bumper or a side wall has the same vertical speed after the bounce as before it [subject: bounce keeps ball vertical speed; serves 6]
+- A ball that hits an obstacle has the same vertical speed after the hit as before it, whatever the effect of the hit [subject: obstacle hit keeps ball vertical speed; replaces J-13#3, J-13#5, J-13#10; serves 6, 7]
+- A game started with Play Again begins with the ball at the vertical speed of the start of a game [subject: play again resets ball vertical speed; replaces J-11#9; serves 6]
+- The velocity the game reports for a ball is the distance in pixels the ball moves in a sixtieth of a second, on every screen [subject: reported ball velocity is per sixtieth of a second; serves 1]
 
 ### J-15 Ball respawn only after all balls have left play
-Requires: J-13. Anchors: `src/`.
+Requires: J-18. Anchors: `src/`.
 
 - While at least one ball is still in play, no new ball is introduced; a new ball starts only after the count of balls in play reaches zero [subject: no new ball while any ball in play; serves 2]
 - When two balls are in play and one exits while the other remains, no new ball starts until the second ball also exits [subject: no new ball while second ball still in play; serves 2]
@@ -29,7 +36,7 @@ Requires: J-13. Anchors: `src/`.
 - Every new ball, at the start of a game and after a lost life, starts at the top of the play area, horizontally centred [subject: new ball spawn position top centred; serves 5]
 - At the start of a game the ball leaves the computer's bumper at a random angle of up to 70° either side of straight down [subject: first ball angle random up to 70 degrees; replaces J-5#1; serves 5]
 - After a lost life the new ball leaves the computer's bumper at a random angle of up to 70° either side of straight down [subject: next ball angle random up to 70 degrees; replaces J-5#2; serves 5]
-- The speed of the new ball equals the speed the last ball had when it was lost [subject: new ball spawn speed matches last lost ball; serves 2]
+- Every new ball starts with the vertical speed the ball has at that moment of the game, whatever its angle [subject: new ball vertical speed is the current level; serves 6]
 
 ### J-16 Fireworks drawn in front of end screen at full brightness, with score and Play Again readable
 Requires: J-11. Anchors: `src/`.

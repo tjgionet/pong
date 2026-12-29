@@ -12,7 +12,7 @@ Personas: child aged 5 and up, Android phone user, desktop user
 - The ball's speed increases steadily from the start until 2 minutes have elapsed.
 - The computer's bumper speed increases steadily from the start until 2 minutes have elapsed.
 - A new obstacle appears in the play area at 30 seconds, 60 seconds, and 90 seconds, and each obstacle remains visible until the game ends.
-- Hitting an obstacle causes one of: the ball moving in a random direction, the ball speeding up, or (only at 90 seconds or later) the ball splitting into a second ball.
+- Hitting an obstacle causes one of: the ball moving in a random direction, or (only at 90 seconds or later) the ball splitting into a second ball.
 - There are never more than 2 balls in play at the same time.
 - The player starts each game with 3 lives and loses exactly one life for each ball that passes their bumper.
 - When the player's third life is lost the game ends immediately, shows the final score, and displays no fireworks.
