@@ -565,3 +565,5 @@
 {"op":"status","id":"ff877454-fc92-4f8e-8a7b-e2291674e999","status":"superseded"}
 {"op":"node","node":{"id":"f2271dcb-14b7-42c3-9b5f-e722b17154a1","graph":"exploration","kind":"challenge-dismissal","title":"challenge-dismissal of f047ac7a-4a53-49fd-8b18-4e8aca7d1f80","payload":{"challengeId":"f047ac7a-4a53-49fd-8b18-4e8aca7d1f80","by":"tjgionet","reason":"One test can check it: a table of four screen sizes.","at":"2026-12-29T18:53:39.091Z"},"status":"open"}}
 {"op":"status","id":"f047ac7a-4a53-49fd-8b18-4e8aca7d1f80","status":"superseded"}
+{"op":"node","node":{"id":"7d4389f3-e574-4a96-bfe2-af69441d2cf1","graph":"exploration","kind":"challenge-dismissal","title":"challenge-dismissal of 5605a43d-4a81-4339-95a4-39e012a95e93","payload":{"challengeId":"5605a43d-4a81-4339-95a4-39e012a95e93","by":"tjgionet","reason":"Covered: A and D are movement keys, and J-23 4 refines all four rules of J-3.","at":"2026-12-29T18:54:14.289Z"},"status":"open"}}
+{"op":"status","id":"5605a43d-4a81-4339-95a4-39e012a95e93","status":"superseded"}
