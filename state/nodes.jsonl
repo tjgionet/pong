@@ -410,3 +410,5 @@
 {"op":"status","id":"0cf1cf93-ffa3-40fe-90b6-2dc8ed600f11","status":"superseded"}
 {"op":"node","node":{"id":"79b2002f-1ea6-4b8f-9e70-2445c3215e27","graph":"exploration","kind":"challenge-dismissal","title":"challenge-dismissal of 9c18db90-952a-41a2-aaed-1dfff066ac71","payload":{"challengeId":"9c18db90-952a-41a2-aaed-1dfff066ac71","by":"tjgionet","reason":"Settled in the plan (Pong pull request 66): equal steps and the 20-second timing are now two rules.","at":"2026-12-29T11:23:59.815Z"},"status":"open"}}
 {"op":"status","id":"9c18db90-952a-41a2-aaed-1dfff066ac71","status":"superseded"}
+{"op":"node","node":{"id":"89069568-c417-4144-96b2-25999673e6cf","graph":"exploration","kind":"challenge-dismissal","title":"challenge-dismissal of 3dd2ebd5-0fc9-404a-aff4-cd9cdbab4a3f","payload":{"challengeId":"3dd2ebd5-0fc9-404a-aff4-cd9cdbab4a3f","by":"tjgionet","reason":"Settled in the plan (Pong pull request 66): the fireworks must be seen in front of the end screen, not only be layered above it.","at":"2026-12-29T11:24:17.320Z"},"status":"open"}}
+{"op":"status","id":"3dd2ebd5-0fc9-404a-aff4-cd9cdbab4a3f","status":"superseded"}
