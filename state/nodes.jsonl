@@ -510,3 +510,5 @@
 {"op":"status","id":"1844c10a-c102-4bab-92f6-8c414057fa3a","status":"superseded"}
 {"op":"node","node":{"id":"5d5ca32d-aa3d-4794-8117-7ac1d21b8348","graph":"exploration","kind":"challenge-dismissal","title":"challenge-dismissal of 618290c5-e610-4b55-8a8f-3d2623d8c8ee","payload":{"challengeId":"618290c5-e610-4b55-8a8f-3d2623d8c8ee","by":"tjgionet","reason":"Answered: J-21 3 says no obstacle appears while the page is hidden.","at":"2026-12-29T18:41:50.934Z"},"status":"open"}}
 {"op":"status","id":"618290c5-e610-4b55-8a8f-3d2623d8c8ee","status":"superseded"}
+{"op":"node","node":{"id":"cbc9b3a0-6326-4920-ab73-0dfb7d80485a","graph":"exploration","kind":"challenge-dismissal","title":"challenge-dismissal of 6889cc44-c03c-4402-b30c-25f336727dbd","payload":{"challengeId":"6889cc44-c03c-4402-b30c-25f336727dbd","by":"tjgionet","reason":"Answered: J-20 1 is about each return and J-20 2 about 40 returns in one game.","at":"2026-12-29T18:41:56.165Z"},"status":"open"}}
+{"op":"status","id":"6889cc44-c03c-4402-b30c-25f336727dbd","status":"superseded"}
