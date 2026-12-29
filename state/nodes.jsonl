@@ -549,3 +549,5 @@
 {"op":"status","id":"ab2f234f-b181-4d13-87ce-4289a3cd540f","status":"superseded"}
 {"op":"node","node":{"id":"c64c0d84-8cb8-4a8d-86cd-e553abdf28cf","graph":"exploration","kind":"challenge-dismissal","title":"challenge-dismissal of 03997cec-5e7b-4011-b04b-77999971b9e6","payload":{"challengeId":"03997cec-5e7b-4011-b04b-77999971b9e6","by":"tjgionet","reason":"Not so: J-19 8 is only about the two balls of a split; a hit is J-19 7.","at":"2026-12-29T18:52:01.306Z"},"status":"open"}}
 {"op":"status","id":"03997cec-5e7b-4011-b04b-77999971b9e6","status":"superseded"}
+{"op":"node","node":{"id":"b2a5256d-df20-4e47-a7c6-fd0de0bf6d4e","graph":"exploration","kind":"challenge-dismissal","title":"challenge-dismissal of cb15e985-1095-4548-8144-6af658b72b4e","payload":{"challengeId":"cb15e985-1095-4548-8144-6af658b72b4e","by":"tjgionet","reason":"One test can check it: three counts over the same 40 returns.","at":"2026-12-29T18:52:34.673Z"},"status":"open"}}
+{"op":"status","id":"cb15e985-1095-4548-8144-6af658b72b4e","status":"superseded"}
