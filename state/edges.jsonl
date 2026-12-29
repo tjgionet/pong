@@ -237,3 +237,10 @@
 {"op":"edge","edge":{"src":"d16196d6-5fec-4bc3-9f3d-71114ccbaebd","dst":"J-18#16","kind":"challenges"}}
 {"op":"edge","edge":{"src":"8b65b567-253e-4333-b0f3-bddaacfca2f3","dst":"J-18#8","kind":"challenges"}}
 {"op":"edge","edge":{"src":"6ef4de5a-c9d6-4a62-9136-a0312ac05729","dst":"J-18#14","kind":"challenges"}}
+{"op":"edge","edge":{"src":"b22b35ac-0ce6-47a2-ab4a-92c40304a920","dst":"ef9ad2f9-c4c7-46f6-a76f-a41a96d81350","kind":"supersedes"}}
+{"op":"edge","edge":{"src":"66c36df1-416a-44ff-8c8a-1abd211a1057","dst":"07c31962-23ec-441c-b318-2c016099beda","kind":"supersedes"}}
+{"op":"edge","edge":{"src":"d8e234a2-5015-4989-98df-61c265f36f1e","dst":"f57b2a1e-6b21-4ecb-b243-cda92d99f7d5","kind":"supersedes"}}
+{"op":"edge","edge":{"src":"2b46ad9c-90d3-426c-84b0-56fa15cd5d98","dst":"77d6f26e-6e23-463f-9181-ce6cb0e38c3f","kind":"supersedes"}}
+{"op":"edge","edge":{"src":"09419016-3077-440f-b6c8-fdad89ee339d","dst":"d16196d6-5fec-4bc3-9f3d-71114ccbaebd","kind":"supersedes"}}
+{"op":"edge","edge":{"src":"f997df98-beeb-47fd-8aeb-7f9e2e9323f4","dst":"8b65b567-253e-4333-b0f3-bddaacfca2f3","kind":"supersedes"}}
+{"op":"edge","edge":{"src":"2e8d57be-55d1-4fb3-861f-483375748bdf","dst":"6ef4de5a-c9d6-4a62-9136-a0312ac05729","kind":"supersedes"}}
