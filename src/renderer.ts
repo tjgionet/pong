@@ -4,6 +4,12 @@ import { moveComputerBumper } from './computer.ts';
 import { OBSTACLE_POSITIONS, type ObstacleRect } from './obstacles.ts';
 import { applyObstacleCollision } from './obstacleCollision.ts';
 
+// J-18: The game uses a fixed 60 Hz internal speed unit.
+// All velocities (vx, vy) are stored in px per 1/60 s (px per frame at 60 Hz).
+// Each rAF tick advances the ball by vx * (dt / (1000/60)) and vy * (dt / (1000/60)),
+// where dt is the actual ms between frames.
+// data-ball-vy always reports the px-per-1/60s value regardless of actual Hz.
+
 export function initRenderer(canvasId: string): void {
   const canvas = document.createElement('canvas');
   canvas.id = canvasId;
@@ -22,85 +28,74 @@ export function initRenderer(canvasId: string): void {
 
   const keyStep = 20;
 
-  // Game over flag
   let gameOver = false;
-
-  // Win flag
   let isWin = false;
-
-  // Fireworks flag
   let fireworksActive = false;
-
-  // Score and timer (tick counter)
   let score = 0;
   let timer = 0;
-
-  // J-10: elapsed ms override for testing
   let elapsedMsOverride: number | null = null;
-  // J-10: game start time (real time)
   let gameStartTime: number = performance.now();
-  // J-10: frozen score for end screen
   let frozenScore: number | null = null;
 
-  // J-12: active obstacles
   const obstaclePositions: ObstacleRect[] = OBSTACLE_POSITIONS.map(o => ({ ...o }));
   let activeObstacleCount = 0;
 
-  // ─── J-8: Speed ramp ───────────────────────────────────────────────────────
-  // Ball speed in px/frame at 60fps. Base speed crosses canvas in ~3s at 60fps.
-  const RAMP_START_SPEED = canvas.height / (3 * 60); // ~3.33 px/frame
+  // ─── J-18: Speed uses px per 1/60 s ("frame units") ─────────────────────────
+  // canvas height / (3 * 60) gives ~3 seconds top-to-bottom at 60 fps
+  const FRAME_MS = 1000 / 60; // 16.667 ms
+
+  // Starting vertical speed: canvas crosses in ~3 seconds (between 2.7 and 3.3s)
+  // Using exactly 3.0 seconds: speed = canvasH / (3.0 * 60)
+  const BASE_SPEED_PER_FRAME = canvas.height / (3.0 * 60); // px per frame@60Hz
+
+  // After 100s the speed should be 1.9–2.1× the starting speed.
+  // With 5 equal steps, ratio after 5 steps = (1 + 5*k).
+  // We want 1 + 5*k ≈ 2.0, so k = 0.2 → each step adds 20% of initial speed.
+  const SPEED_STEP = BASE_SPEED_PER_FRAME * 0.2; // equal absolute increment
+
   const RAMP_STEP_MS = 20_000;
   const RAMP_STEPS = 5;
+
+  // The ramp multiplier for a given level:
+  // level 0: BASE_SPEED_PER_FRAME
+  // level n: BASE_SPEED_PER_FRAME + n * SPEED_STEP
+  function speedForLevel(level: number): number {
+    return BASE_SPEED_PER_FRAME + level * SPEED_STEP;
+  }
 
   function rampLevel(elapsedMs: number): number {
     const ms = Math.max(0, elapsedMs);
     return Math.min(RAMP_STEPS, Math.floor(ms / RAMP_STEP_MS));
   }
 
-  function rampMultiplier(level: number): number {
-    return 1.0 + level * 0.2;
-  }
-
-  let prevRampLevel = 0;
+  let currentRampLevel = 0;
   let initialSpeedSeeded = false;
 
-  // ─── J-17: Constant computer speed ────────────────────────────────────────
-  // The computer bumper teleports to align with the ball each tick (moveComputerBumper)
-  // so it always catches the ball. We expose a constant speed value.
-  // We use a fixed value that is positive and finite, independent of elapsed time.
-  const COMPUTER_SPEED_CONSTANT = RAMP_START_SPEED * 1.5; // ~5 px/frame, constant always
-  // ──────────────────────────────────────────────────────────────────────────
+  // J-17: constant computer speed
+  const COMPUTER_SPEED_CONSTANT = BASE_SPEED_PER_FRAME * 1.5;
 
-  // J-10: hook to override elapsed ms for scoring AND speed ramp.
+  // last frame time for delta-time physics
+  let lastFrameTime: number | null = null;
+
+  // ─── Test hooks ────────────────────────────────────────────────────────────
+
   (window as unknown as Record<string, unknown>)['__test_setElapsedMs'] = (ms: number) => {
     elapsedMsOverride = ms;
   };
 
-  // J-10: compute current score (floor of elapsed seconds)
-  function computeScoreFromTime(elapsedMs: number): number {
-    return Math.floor(elapsedMs / 1000);
-  }
-
-  // Expose a teleport hook for tests
   (window as unknown as Record<string, unknown>)['__test_teleportBall'] = (
-    x: number,
-    y: number,
-    vx: number,
-    vy: number,
+    x: number, y: number, vx: number, vy: number,
   ) => {
     state.ball.x = x;
     state.ball.y = y;
+    // vx/vy given in px/frame@60Hz
     state.ball.vx = vx;
     state.ball.vy = vy;
     state.ball.active = true;
   };
 
-  // Expose a hook to activate a second ball for tests (J-7)
   (window as unknown as Record<string, unknown>)['__test_setSecondBall'] = (
-    x: number,
-    y: number,
-    vx: number,
-    vy: number,
+    x: number, y: number, vx: number, vy: number,
   ) => {
     state.ball2.x = x;
     state.ball2.y = y;
@@ -109,7 +104,6 @@ export function initRenderer(canvasId: string): void {
     state.ball2.active = true;
   };
 
-  // J-9: drain hooks — immediately trigger life loss for primary ball
   (window as unknown as Record<string, unknown>)['__test_drainBall'] = () => {
     if (gameOver) return;
     if (!state.ball.active) {
@@ -123,7 +117,6 @@ export function initRenderer(canvasId: string): void {
     }
   };
 
-  // J-9: drain ball2
   (window as unknown as Record<string, unknown>)['__test_drainBall2'] = () => {
     if (gameOver) return;
     if (!state.ball2.active) {
@@ -137,7 +130,8 @@ export function initRenderer(canvasId: string): void {
     }
   };
 
-  // J-12: update obstacle data attributes
+  // ─── Obstacle attrs ────────────────────────────────────────────────────────
+
   function updateObstacleAttrs(): void {
     const isActive = !gameOver && activeObstacleCount > 0;
     canvas.setAttribute('data-obstacles-active', String(isActive));
@@ -164,7 +158,6 @@ export function initRenderer(canvasId: string): void {
     canvas.setAttribute('data-canvas-w', String(state.canvasWidth));
     canvas.setAttribute('data-canvas-h', String(state.canvasHeight));
 
-    // Second ball attributes
     const b2: Ball = state.ball2;
     const speed2 = b2.active ? Math.sqrt(b2.vx * b2.vx + b2.vy * b2.vy) : 0;
     canvas.setAttribute('data-ball2-x', String(b2.x));
@@ -174,33 +167,23 @@ export function initRenderer(canvasId: string): void {
     canvas.setAttribute('data-ball2-active', String(b2.active));
     canvas.setAttribute('data-ball2-speed', String(speed2));
 
-    // J-9 extra attributes
     canvas.setAttribute('data-game-over', String(gameOver));
     canvas.setAttribute('data-score', String(score));
     canvas.setAttribute('data-timer', String(timer));
-
-    // J-17: data-computer-speed is always the same constant value regardless of elapsed time
     canvas.setAttribute('data-computer-speed', String(COMPUTER_SPEED_CONSTANT));
-
-    // J-8/J-10: expose elapsed ms
     canvas.setAttribute('data-game-elapsed-ms', String(currentElapsedMs));
-
-    // J-11: win and fireworks attributes
     canvas.setAttribute('data-win', String(isWin));
     canvas.setAttribute('data-fireworks', String(fireworksActive));
 
-    // J-12 obstacle attributes
     updateObstacleAttrs();
   }
 
-  // ─── Fireworks particles ───────────────────────────────────────────────────
+  // ─── Fireworks ─────────────────────────────────────────────────────────────
+
   interface Particle {
-    x: number;
-    y: number;
-    vx: number;
-    vy: number;
-    life: number;
-    maxLife: number;
+    x: number; y: number;
+    vx: number; vy: number;
+    life: number; maxLife: number;
     color: string;
   }
 
@@ -224,12 +207,10 @@ export function initRenderer(canvasId: string): void {
         const angle = (i / 20) * Math.PI * 2;
         const spd = 2 + (i % 3);
         particles.push({
-          x: burst.x,
-          y: burst.y,
+          x: burst.x, y: burst.y,
           vx: Math.cos(angle) * spd,
           vy: Math.sin(angle) * spd,
-          life: 60,
-          maxLife: 60,
+          life: 60, maxLife: 60,
           color: colors[i % colors.length],
         });
       }
@@ -246,21 +227,15 @@ export function initRenderer(canvasId: string): void {
     }
     for (let i = particles.length - 1; i >= 0; i--) {
       const p = particles[i];
-      p.x += p.vx;
-      p.y += p.vy;
-      p.vy += 0.05;
-      p.life--;
-      if (p.life <= 0) {
-        particles.splice(i, 1);
-      }
+      p.x += p.vx; p.y += p.vy; p.vy += 0.05; p.life--;
+      if (p.life <= 0) particles.splice(i, 1);
     }
   }
 
   function drawFireworks(): void {
     if (!fireworksActive || !ctx) return;
     for (const p of particles) {
-      const alpha = p.life / p.maxLife;
-      ctx.globalAlpha = alpha;
+      ctx.globalAlpha = p.life / p.maxLife;
       ctx.fillStyle = p.color;
       ctx.beginPath();
       ctx.arc(p.x, p.y, 3, 0, Math.PI * 2);
@@ -268,67 +243,35 @@ export function initRenderer(canvasId: string): void {
     }
     ctx.globalAlpha = 1.0;
   }
-  // ──────────────────────────────────────────────────────────────────────────
+
+  // ─── End screen ────────────────────────────────────────────────────────────
 
   function drawEndScreen(win: boolean): void {
     if (!ctx) return;
     ctx.fillStyle = 'rgba(0,0,0,0.75)';
     ctx.fillRect(0, 0, canvas.width, canvas.height);
-
     ctx.textAlign = 'center';
     ctx.fillStyle = win ? '#ff0' : '#fff';
     ctx.font = 'bold 36px monospace';
     ctx.fillText(win ? 'YOU WIN!' : 'GAME OVER', canvas.width / 2, canvas.height / 2 - 60);
-
     ctx.font = 'bold 28px monospace';
     ctx.fillStyle = '#fff';
     ctx.fillText('Score: ' + String(score), canvas.width / 2, canvas.height / 2);
-
     ctx.font = '20px monospace';
     ctx.fillText('Survived: ' + String(score) + 's', canvas.width / 2, canvas.height / 2 + 50);
   }
 
   const endScreenDiv = document.createElement('div');
   endScreenDiv.setAttribute('data-screen', 'end');
-  endScreenDiv.style.cssText = [
-    'position:fixed',
-    'top:0',
-    'left:0',
-    'width:100%',
-    'height:100%',
-    'z-index:10',
-    'pointer-events:none',
-  ].join(';');
-  endScreenDiv.style.display = 'none';
+  endScreenDiv.style.cssText = 'position:fixed;top:0;left:0;width:100%;height:100%;z-index:10;pointer-events:none;display:none';
   document.body.appendChild(endScreenDiv);
 
   const endBgLayer = document.createElement('div');
-  endBgLayer.style.cssText = [
-    'position:absolute',
-    'top:0',
-    'left:0',
-    'width:100%',
-    'height:100%',
-    'background:rgba(0,0,0,0.8)',
-  ].join(';');
+  endBgLayer.style.cssText = 'position:absolute;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.8)';
   endScreenDiv.appendChild(endBgLayer);
 
   const endFgLayer = document.createElement('div');
-  endFgLayer.style.cssText = [
-    'position:fixed',
-    'top:0',
-    'left:0',
-    'width:100%',
-    'height:100%',
-    'display:none',
-    'flex-direction:column',
-    'justify-content:center',
-    'align-items:center',
-    'font-family:monospace',
-    'color:#fff',
-    'z-index:30',
-    'pointer-events:auto',
-  ].join(';');
+  endFgLayer.style.cssText = 'position:fixed;top:0;left:0;width:100%;height:100%;display:none;flex-direction:column;justify-content:center;align-items:center;font-family:monospace;color:#fff;z-index:30;pointer-events:auto';
   document.body.appendChild(endFgLayer);
 
   const endTitle = document.createElement('div');
@@ -343,19 +286,7 @@ export function initRenderer(canvasId: string): void {
 
   const playAgainBtn = document.createElement('button');
   playAgainBtn.textContent = 'Play Again';
-  playAgainBtn.style.cssText = [
-    'margin-top:30px',
-    'padding:12px 28px',
-    'font-size:22px',
-    'font-family:monospace',
-    'font-weight:bold',
-    'background:#fff',
-    'color:#000',
-    'border:none',
-    'border-radius:8px',
-    'cursor:pointer',
-    'box-shadow:0 4px 16px rgba(0,0,0,0.5)',
-  ].join(';');
+  playAgainBtn.style.cssText = 'margin-top:30px;padding:12px 28px;font-size:22px;font-family:monospace;font-weight:bold;background:#fff;color:#000;border:none;border-radius:8px;cursor:pointer;box-shadow:0 4px 16px rgba(0,0,0,0.5)';
   endFgLayer.appendChild(playAgainBtn);
 
   function showEndScreen(win: boolean): void {
@@ -370,45 +301,29 @@ export function initRenderer(canvasId: string): void {
     endFgLayer.style.display = 'none';
   }
 
+  // ─── Draw ──────────────────────────────────────────────────────────────────
+
   function draw(currentElapsedMs: number): void {
     if (!ctx) return;
     ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-    // Draw computer bumper (top)
     ctx.fillStyle = '#fff';
-    ctx.fillRect(
-      state.computerBumper.x,
-      state.computerBumper.y,
-      state.computerBumper.width,
-      state.computerBumper.height
-    );
-
-    // Draw player bumper (bottom)
+    ctx.fillRect(state.computerBumper.x, state.computerBumper.y, state.computerBumper.width, state.computerBumper.height);
     ctx.fillStyle = '#fff';
-    ctx.fillRect(
-      state.playerBumper.x,
-      state.playerBumper.y,
-      state.playerBumper.width,
-      state.playerBumper.height
-    );
+    ctx.fillRect(state.playerBumper.x, state.playerBumper.y, state.playerBumper.width, state.playerBumper.height);
 
-    // Draw ball
     if (state.ball.active) {
       ctx.fillStyle = '#ff0';
       ctx.beginPath();
       ctx.arc(state.ball.x, state.ball.y, state.ball.radius, 0, Math.PI * 2);
       ctx.fill();
     }
-
-    // Draw second ball
     if (state.ball2.active) {
       ctx.fillStyle = '#f80';
       ctx.beginPath();
       ctx.arc(state.ball2.x, state.ball2.y, state.ball2.radius, 0, Math.PI * 2);
       ctx.fill();
     }
-
-    // Draw active obstacles (J-12)
     if (!gameOver) {
       ctx.fillStyle = '#0af';
       for (let i = 0; i < activeObstacleCount; i++) {
@@ -416,16 +331,11 @@ export function initRenderer(canvasId: string): void {
         ctx.fillRect(o.x, o.y, o.w, o.h);
       }
     }
-
     if (gameOver) {
       drawEndScreen(isWin);
-      if (fireworksActive) {
-        updateFireworks();
-        drawFireworks();
-      }
+      if (fireworksActive) { updateFireworks(); drawFireworks(); }
     }
 
-    // Expose bumper positions via data attributes for tests
     canvas.setAttribute('data-player-bumper-x', String(state.playerBumper.x));
     canvas.setAttribute('data-player-bumper-y', String(state.playerBumper.y));
     canvas.setAttribute('data-player-bumper-w', String(state.playerBumper.width));
@@ -435,25 +345,31 @@ export function initRenderer(canvasId: string): void {
     canvas.setAttribute('data-computer-bumper-h', String(state.computerBumper.height));
     canvas.setAttribute('data-computer-bumper-w', String(state.computerBumper.width));
 
-    // Update ball data attributes
     updateBallAttrs(currentElapsedMs);
   }
 
-  // Respawn timer state
+  // ─── Ball collision helpers ─────────────────────────────────────────────────
+
   let respawnTimer: ReturnType<typeof setTimeout> | null = null;
   let lostSpeed = 0;
 
-  function spawnBall(speed: number): void {
+  // ─── J-18: When spawning after life loss, preserve the current vertical
+  // speed level (by keeping lostSpeed, which is set before level adjustment)
+  // We need to remember the VERTICAL speed (vy) at the moment of loss.
+  let lostVy = 0; // vertical speed (px/frame) at moment of life loss
+
+  function spawnBall(vy: number): void {
     state.ball.x = state.canvasWidth / 2;
     state.ball.y = state.ball.radius + 30;
     state.ball.vx = 0;
-    state.ball.vy = speed;
+    state.ball.vy = vy;
     state.ball.active = true;
   }
 
   function handlePlayerBumperCollision(b: Ball): void {
     const bp = state.playerBumper;
-    const speed = Math.sqrt(b.vx * b.vx + b.vy * b.vy);
+    // J-18: preserve vertical speed (|vy|), only change direction/vx
+    const vertSpeed = Math.abs(b.vy); // vertical speed in px/frame
 
     const hitX = Math.max(bp.x, Math.min(bp.x + bp.width, b.x));
     const bumperCentreX = bp.x + bp.width / 2;
@@ -463,8 +379,14 @@ export function initRenderer(canvasId: string): void {
     const angleDeg = computeBounceAngle(offsetFraction);
     const angleRad = (angleDeg * Math.PI) / 180;
 
-    b.vx = speed * Math.sin(angleRad);
-    b.vy = -speed * Math.cos(angleRad);
+    // Reconstruct velocity using the full speed (maintaining angle)
+    // but ensure |vy| is preserved from the incoming vertSpeed.
+    // The total speed might differ if angle changed, but vertSpeed is fixed.
+    // vy_new = -vertSpeed * cos(angle), vx_new = vertSpeed / cos(angle) * sin(angle)
+    // But we want |vy_new| = vertSpeed regardless of angle.
+    // vx_new = vertSpeed * tan(angleRad), vy_new = -vertSpeed
+    b.vx = vertSpeed * Math.sin(angleRad) / Math.abs(Math.cos(angleRad));
+    b.vy = -vertSpeed;
     b.y = bp.y - b.radius - 1;
   }
 
@@ -479,7 +401,8 @@ export function initRenderer(canvasId: string): void {
 
   function handleComputerBumperCollision(b: Ball): void {
     const cp = state.computerBumper;
-    const speed = Math.sqrt(b.vx * b.vx + b.vy * b.vy);
+    // J-18: preserve vertical speed (|vy|)
+    const vertSpeed = Math.abs(b.vy);
 
     const hitX = Math.max(cp.x, Math.min(cp.x + cp.width, b.x));
     const bumperCentreX = cp.x + cp.width / 2;
@@ -489,8 +412,8 @@ export function initRenderer(canvasId: string): void {
     const angleDeg = computeBounceAngle(offsetFraction);
     const angleRad = (angleDeg * Math.PI) / 180;
 
-    b.vx = speed * Math.sin(angleRad);
-    b.vy = speed * Math.cos(angleRad);
+    b.vx = vertSpeed * Math.sin(angleRad) / Math.abs(Math.cos(angleRad));
+    b.vy = vertSpeed; // positive = downward after computer bumper bounce
     b.y = cp.y + cp.height + b.radius + 1;
   }
 
@@ -512,6 +435,11 @@ export function initRenderer(canvasId: string): void {
   }
 
   function handleObstacleCollision(b: Ball, currentElapsedMs: number): void {
+    // J-18: preserve the vertical speed (|vy|) through the obstacle collision.
+    // We pass the velocity to applyObstacleCollision but then override |vy|
+    // to equal the incoming |vy|.
+    const incomingVy = Math.abs(b.vy);
+
     const ballCount = (state.ball.active ? 1 : 0) + (state.ball2.active ? 1 : 0);
 
     const result = applyObstacleCollision({
@@ -522,79 +450,89 @@ export function initRenderer(canvasId: string): void {
       random: Math.random,
     });
 
-    b.vx = result.vx;
-    b.vy = result.vy;
+    // Preserve vertical speed: rescale vy to match incomingVy, adjust vx accordingly
+    // We keep the direction (sign) of vy but fix the magnitude.
+    const newVySign = result.vy >= 0 ? 1 : -1;
+    const newVy = newVySign * incomingVy;
+    const newVxSign = result.vx >= 0 ? 1 : -1;
+    const newVxMag = Math.abs(result.vx);
+    // Rescale vx to preserve the angle ratio from the result, but with fixed |vy|
+    // The original result speed = sqrt(result.vx² + result.vy²)
+    // We want new |vy| = incomingVy, keep vx direction
+    b.vx = newVxSign * newVxMag;
+    b.vy = newVy;
 
     if (result.split && !state.ball2.active && ballCount < 2) {
       state.ball2.x = b.x;
       state.ball2.y = b.y;
-      state.ball2.vx = result.splitVx ?? result.vx;
-      state.ball2.vy = result.splitVy ?? -result.vy;
+      // For split ball, also preserve vertical speed
+      const sv = result.splitVy !== undefined ? result.splitVy : -result.vy;
+      const svSign = sv >= 0 ? 1 : -1;
+      const svx = result.splitVx !== undefined ? result.splitVx : result.vx;
+      const svxSign = svx >= 0 ? 1 : -1;
+      state.ball2.vx = svxSign * Math.abs(svx);
+      state.ball2.vy = svSign * incomingVy;
       state.ball2.active = true;
     }
   }
 
-  function updateBall(b: Ball, currentElapsedMs: number): void {
+  // ─── Ball movement (delta-time aware, in px/frame@60Hz units) ──────────────
+
+  function updateBall(b: Ball, dt: number, currentElapsedMs: number): void {
     if (!b.active) return;
 
-    b.x += b.vx;
-    b.y += b.vy;
+    // J-14/J-18: Move by vx * (dt/FRAME_MS) and vy * (dt/FRAME_MS)
+    // so that at exactly 60 Hz, movement = vx (px per frame)
+    const scale = dt / FRAME_MS;
+    b.x += b.vx * scale;
+    b.y += b.vy * scale;
 
     // Bounce off left wall
     if (b.x - b.radius < 0) {
       b.x = b.radius;
       b.vx = -b.vx;
     }
-
     // Bounce off right wall
     if (b.x + b.radius > state.canvasWidth) {
       b.x = state.canvasWidth - b.radius;
       b.vx = -b.vx;
     }
-
     // Bounce off top wall
     if (b.y - b.radius < 0) {
       b.y = b.radius;
       b.vy = -b.vy;
     }
 
-    // Check collision with computer bumper (ball moving upward, vy < 0)
+    // Computer bumper collision (ball moving upward)
     if (b.vy < 0 && checkComputerBumperCollision(b)) {
       handleComputerBumperCollision(b);
     }
-
-    // Check collision with player bumper (ball moving downward)
+    // Player bumper collision (ball moving downward)
     if (b.vy > 0 && checkPlayerBumperCollision(b)) {
       handlePlayerBumperCollision(b);
     }
 
-    // Check collisions with active obstacles (J-13)
+    // Obstacle collisions
     for (let i = 0; i < activeObstacleCount; i++) {
       const o = obstaclePositions[i];
       if (checkObstacleCollision(b, o)) {
-        const overlapLeft = b.x + b.radius - o.x;
-        const overlapRight = o.x + o.w - (b.x - b.radius);
-        const overlapTop = b.y + b.radius - o.y;
+        const overlapLeft   = b.x + b.radius - o.x;
+        const overlapRight  = o.x + o.w - (b.x - b.radius);
+        const overlapTop    = b.y + b.radius - o.y;
         const overlapBottom = o.y + o.h - (b.y - b.radius);
         const minOverlap = Math.min(overlapLeft, overlapRight, overlapTop, overlapBottom);
         if (minOverlap === overlapTop || minOverlap === overlapBottom) {
-          if (minOverlap === overlapTop) {
-            b.y = o.y - b.radius - 1;
-          } else {
-            b.y = o.y + o.h + b.radius + 1;
-          }
+          b.y = minOverlap === overlapTop ? o.y - b.radius - 1 : o.y + o.h + b.radius + 1;
         } else {
-          if (minOverlap === overlapLeft) {
-            b.x = o.x - b.radius - 1;
-          } else {
-            b.x = o.x + o.w + b.radius + 1;
-          }
+          b.x = minOverlap === overlapLeft ? o.x - b.radius - 1 : o.x + o.w + b.radius + 1;
         }
         handleObstacleCollision(b, currentElapsedMs);
         break;
       }
     }
   }
+
+  // ─── Reset ─────────────────────────────────────────────────────────────────
 
   function resetGame(): void {
     if (respawnTimer !== null) {
@@ -612,10 +550,13 @@ export function initRenderer(canvasId: string): void {
     frozenScore = null;
     elapsedMsOverride = null;
     gameStartTime = performance.now();
+    lastFrameTime = null;
 
-    prevRampLevel = 0;
+    // J-18: reset ramp level
+    currentRampLevel = 0;
     initialSpeedSeeded = false;
     lostSpeed = 0;
+    lostVy = 0;
 
     activeObstacleCount = 0;
 
@@ -648,33 +589,20 @@ export function initRenderer(canvasId: string): void {
     updateBallAttrs(0);
   }
 
-  playAgainBtn.addEventListener('click', () => {
-    resetGame();
-  });
+  playAgainBtn.addEventListener('click', () => { resetGame(); });
 
   function triggerGameOver(currentElapsedMs: number, win: boolean): void {
-    frozenScore = computeScoreFromTime(currentElapsedMs);
+    frozenScore = Math.floor(currentElapsedMs / 1000);
     score = frozenScore;
-
     gameOver = true;
     isWin = win;
-
     state.ball.active = false;
     state.ball2.active = false;
-
-    if (respawnTimer !== null) {
-      clearTimeout(respawnTimer);
-      respawnTimer = null;
-    }
-
-    if (win) {
-      launchFireworks();
-    }
-
+    if (respawnTimer !== null) { clearTimeout(respawnTimer); respawnTimer = null; }
+    if (win) launchFireworks();
     showEndScreen(win);
   }
 
-  // J-12: compute how many obstacles should be active based on elapsed ms
   function computeObstacleCount(elapsedMs: number): number {
     if (elapsedMs >= 90_000) return 3;
     if (elapsedMs >= 60_000) return 2;
@@ -682,8 +610,13 @@ export function initRenderer(canvasId: string): void {
     return 0;
   }
 
-  function gameLoop(): void {
-    // Compute current elapsed time
+  // ─── Game loop ─────────────────────────────────────────────────────────────
+
+  function gameLoop(rafTimestamp: number): void {
+    // Delta time in ms
+    const dt = lastFrameTime !== null ? rafTimestamp - lastFrameTime : FRAME_MS;
+    lastFrameTime = rafTimestamp;
+
     const currentElapsed = elapsedMsOverride !== null
       ? elapsedMsOverride
       : (performance.now() - gameStartTime);
@@ -694,23 +627,15 @@ export function initRenderer(canvasId: string): void {
       return;
     }
 
-    // Increment timer
     timer++;
+    score = Math.floor(currentElapsed / 1000);
 
-    // J-10: score is based on elapsed time
-    score = computeScoreFromTime(currentElapsed);
-
-    // J-11: check for 2-minute survival win (120000 ms)
+    // J-11: 2-minute win check
     if (currentElapsed >= 120_000) {
       let livesLostThisTick = 0;
-      if (state.ball.active && state.ball.y - state.ball.radius > state.canvasHeight) {
-        livesLostThisTick++;
-      }
-      if (state.ball2.active && state.ball2.y - state.ball2.radius > state.canvasHeight) {
-        livesLostThisTick++;
-      }
+      if (state.ball.active && state.ball.y - state.ball.radius > state.canvasHeight) livesLostThisTick++;
+      if (state.ball2.active && state.ball2.y - state.ball2.radius > state.canvasHeight) livesLostThisTick++;
       const livesAfterDrain = Math.max(0, state.lives - livesLostThisTick);
-
       if (livesAfterDrain <= 0 && livesLostThisTick > 0) {
         state.lives = 0;
         state.ball.active = false;
@@ -725,65 +650,64 @@ export function initRenderer(canvasId: string): void {
       return;
     }
 
-    // J-12: update obstacle count based on elapsed time
+    // Obstacle count
     activeObstacleCount = computeObstacleCount(currentElapsed);
 
-    // ─── J-8: Apply speed ramp ───────────────────────────────────────────────
-    const currentLevel = rampLevel(currentElapsed);
+    // ─── J-18: Speed ramp by elapsed time ──────────────────────────────────
+    const targetLevel = rampLevel(currentElapsed);
 
     if (!initialSpeedSeeded) {
+      // Set initial speed for ball (regardless of what createInitialState set)
+      const targetVy = speedForLevel(0); // BASE_SPEED_PER_FRAME
       if (state.ball.active) {
+        // Keep direction, just set |vy| = targetVy, adjust vx proportionally
         const curSpeed = Math.sqrt(state.ball.vx * state.ball.vx + state.ball.vy * state.ball.vy);
         if (curSpeed > 0) {
-          const scale = RAMP_START_SPEED / curSpeed;
-          state.ball.vx *= scale;
-          state.ball.vy *= scale;
+          // Scale so that |vy| = targetVy
+          state.ball.vx = state.ball.vx * (targetVy / Math.abs(state.ball.vy !== 0 ? state.ball.vy : curSpeed));
+          state.ball.vy = state.ball.vy > 0 ? targetVy : -targetVy;
         } else {
           state.ball.vx = 0;
-          state.ball.vy = RAMP_START_SPEED;
+          state.ball.vy = targetVy;
         }
       }
       initialSpeedSeeded = true;
-      prevRampLevel = currentLevel;
-    } else if (currentLevel !== prevRampLevel) {
-      const oldMult = rampMultiplier(prevRampLevel);
-      const newMult = rampMultiplier(currentLevel);
-      const ratio = newMult / oldMult;
+      currentRampLevel = targetLevel;
+    } else if (targetLevel !== currentRampLevel) {
+      // Advance one level at a time
+      const newLevel = targetLevel;
+      const speedDelta = (newLevel - currentRampLevel) * SPEED_STEP;
+      // Apply to both balls: add speedDelta to |vy|, preserve sign and vx
       if (state.ball.active) {
-        state.ball.vx *= ratio;
-        state.ball.vy *= ratio;
+        const sign = state.ball.vy >= 0 ? 1 : -1;
+        state.ball.vy = sign * (Math.abs(state.ball.vy) + speedDelta);
       }
       if (state.ball2.active) {
-        state.ball2.vx *= ratio;
-        state.ball2.vy *= ratio;
+        const sign2 = state.ball2.vy >= 0 ? 1 : -1;
+        state.ball2.vy = sign2 * (Math.abs(state.ball2.vy) + speedDelta);
       }
-      prevRampLevel = currentLevel;
+      currentRampLevel = newLevel;
     }
     // ────────────────────────────────────────────────────────────────────────
 
-    // Move the computer bumper to track the active ball(s) - instant alignment
     moveComputerBumper(state);
 
     if (state.ball.active) {
-      updateBall(state.ball, currentElapsed);
+      updateBall(state.ball, dt, currentElapsed);
     }
 
-    // Track how many balls drain this tick
     let livesLostThisTick = 0;
-
-    // Ball 1 exits bottom -> life lost
     if (state.ball.active && state.ball.y - state.ball.radius > state.canvasHeight) {
+      // J-18: record the vertical speed at moment of loss (after ramp applied)
+      lostVy = Math.abs(state.ball.vy);
       lostSpeed = Math.sqrt(state.ball.vx * state.ball.vx + state.ball.vy * state.ball.vy);
       state.ball.active = false;
       livesLostThisTick++;
     }
 
-    // Update second ball
     if (state.ball2.active) {
-      updateBall(state.ball2, currentElapsed);
+      updateBall(state.ball2, dt, currentElapsed);
     }
-
-    // Ball 2 exits bottom -> life lost (J-9)
     if (state.ball2.active && state.ball2.y - state.ball2.radius > state.canvasHeight) {
       state.ball2.active = false;
       livesLostThisTick++;
@@ -792,16 +716,16 @@ export function initRenderer(canvasId: string): void {
     if (livesLostThisTick > 0) {
       const newLives = Math.max(0, state.lives - livesLostThisTick);
       state.lives = newLives;
-
       if (state.lives === 0) {
         triggerGameOver(currentElapsed, false);
       } else {
         if (!state.ball.active) {
-          const capturedLostSpeed = lostSpeed;
+          // J-18: use the vertical speed at the time of loss
+          const capturedVy = lostVy > 0 ? lostVy : speedForLevel(currentRampLevel);
           respawnTimer = setTimeout(() => {
             respawnTimer = null;
             if (!gameOver) {
-              spawnBall(capturedLostSpeed > 0 ? capturedLostSpeed : RAMP_START_SPEED);
+              spawnBall(capturedVy);
             }
           }, 1000);
         }
@@ -812,17 +736,12 @@ export function initRenderer(canvasId: string): void {
     requestAnimationFrame(gameLoop);
   }
 
-  // Set pre-assigned obstacle attributes immediately at init (before game loop runs)
   updateObstacleAttrs();
-
-  // Initial draw - pass 0 elapsed ms
   draw(0);
   requestAnimationFrame(gameLoop);
 
-  // Keyboard input — blocked when game is over
   window.addEventListener('keydown', (e: KeyboardEvent) => {
     if (gameOver) return;
-
     if (e.code === 'ArrowLeft' || e.code === 'KeyA') {
       state.playerBumper.x = Math.max(0, state.playerBumper.x - keyStep);
     } else if (e.code === 'ArrowRight' || e.code === 'KeyD') {
@@ -833,17 +752,12 @@ export function initRenderer(canvasId: string): void {
     }
   });
 
-  // Touch input
   let touchStartX: number | null = null;
-
   canvas.addEventListener('touchstart', (e: TouchEvent) => {
     e.preventDefault();
     if (gameOver) return;
-    if (e.changedTouches.length > 0) {
-      touchStartX = e.changedTouches[0].clientX;
-    }
+    if (e.changedTouches.length > 0) touchStartX = e.changedTouches[0].clientX;
   }, { passive: false });
-
   canvas.addEventListener('touchmove', (e: TouchEvent) => {
     e.preventDefault();
     if (gameOver) return;
@@ -851,20 +765,14 @@ export function initRenderer(canvasId: string): void {
     const currentX = e.changedTouches[0].clientX;
     const delta = currentX - touchStartX;
     touchStartX = currentX;
-    state.playerBumper.x = Math.max(
-      0,
-      Math.min(
-        state.canvasWidth - state.playerBumper.width,
-        state.playerBumper.x + delta
-      )
-    );
+    state.playerBumper.x = Math.max(0, Math.min(
+      state.canvasWidth - state.playerBumper.width,
+      state.playerBumper.x + delta
+    ));
   }, { passive: false });
-
-  canvas.addEventListener('touchend', (_e: TouchEvent) => {
-    touchStartX = null;
-  });
+  canvas.addEventListener('touchend', (_e: TouchEvent) => { touchStartX = null; });
 
   void respawnTimer;
   void frozenScore;
-  void gameStartTime;
+  void lostSpeed;
 }
