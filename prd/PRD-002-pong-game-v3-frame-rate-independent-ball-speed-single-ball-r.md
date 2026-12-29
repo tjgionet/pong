@@ -7,8 +7,8 @@ Personas: child aged 5 and up, Android phone user, desktop user
 - The ball's pace is the same on every screen: at the start of a game it takes about 3 seconds to cross the height of the play area, whether the screen refreshes 60, 90 or 120 times a second. This is measured as if the ball went straight down; a ball that starts at an angle has the same speed and may take longer.
 - While a ball is still in play, no new ball starts; once none is left and the player has lives, one new ball starts.
 - When the player wins, the fireworks are drawn in front of the end screen, in full brightness, and the score and the Play Again button can still be read and used.
-- The computer's bumper has no speed that changes with time: from the start of a game to its end it lines up with the ball it tracks and returns it. This replaces version 2's rule that it gets faster.
-- Every new ball, at the start of a game and after a lost life, leaves the computer's bumper at the top at a random angle of up to 70° either side of straight down, the same angles the player's bumper can give. This replaces version 2's rules that a new ball starts straight down.
+- The computer's bumper has no speed that changes with time: from the start of a game to its end it lines up with the ball it tracks and returns it.
+- Every new ball, at the start of a game and after a lost life, leaves the computer's bumper at the top at a random angle of up to 70° either side of straight down, the same angles the player's bumper can give.
 
 ## Jobs
 
@@ -16,11 +16,7 @@ Personas: child aged 5 and up, Android phone user, desktop user
 Requires: J-8. Anchors: `src/`.
 
 - The ball's position is updated each frame by multiplying its velocity by the number of wall-clock milliseconds elapsed since the last frame, so the refresh rate does not affect distance travelled per second [subject: ball position uses wall-clock delta-ms per frame; serves 1]
-- At the start of a game the crossing time at 120 Hz is no shorter than the crossing time at 60 Hz, measured as canvasHeight divided by the ball's reported speed at elapsed=0 [subject: crossing time not shorter at 120 hz than 60 hz; serves 1]
-- At the start of a game the ball takes approximately 3 seconds to cross the full height of the play area regardless of screen refresh rate [subject: ball speed starting value approx 3s crossing; serves 1]
-- At game start on a 60 Hz screen the crossing time is between 2 and 4 seconds [subject: ball speed crossing time 2-to-4s at 60 hz; serves 1]
-- At game start on a 90 Hz screen the crossing time is between 2 and 4 seconds [subject: ball speed crossing time 2-to-4s at 90 hz; serves 1]
-- At game start on a 120 Hz screen the crossing time is between 2 and 4 seconds [subject: ball speed crossing time 2-to-4s at 120 hz; serves 1]
+- At the start of a game a ball going straight down takes between 2 and 4 seconds to cross the height of the play area, and the same time on screens that refresh 60, 90 and 120 times a second [subject: ball crossing time about 3s on every screen; serves 1]
 - The ball's speed goes up at 20, 40, 60, 80 and 100 seconds of elapsed time, and does not change with time between those moments [subject: ball speed changes only at 20 second marks; serves 1]
 - Each time the ball's speed goes up with time, it goes up by the same amount [subject: ball speed steps are equal; serves 1]
 
