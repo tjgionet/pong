@@ -12,12 +12,42 @@ const html = `<!DOCTYPE html>
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Pong</title>
     <style>
-      body { margin: 0; background: #111; display: flex; justify-content: center; align-items: center; min-height: 100vh; }
+      *, *::before, *::after { box-sizing: border-box; }
+      html, body {
+        margin: 0;
+        padding: 0;
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        background: #111;
+      }
+      body {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+      }
+      #court-wrapper {
+        /* JS will set width/height to maintain 2:3 ratio and fill viewport */
+        position: relative;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+      }
+      #court-wrapper canvas {
+        display: block;
+        width: 100%;
+        height: 100%;
+        background: #000;
+        position: relative;
+        z-index: 20;
+      }
     </style>
   </head>
   <body>
-    <h1 style="color:#fff;text-align:center;position:absolute;top:10px;width:100%">Pong</h1>
+    <div id="court-wrapper">
+    </div>
     <script type="module" src="/src/main.js"></script>
+    <script type="module" src="/src/resize.js"></script>
   </body>
 </html>
 `;
