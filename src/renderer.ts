@@ -12,6 +12,11 @@ export function initRenderer(canvasId: string): void {
   canvas.style.display = 'block';
   canvas.style.margin = '0 auto';
   canvas.style.background = '#000';
+  // The canvas must sit above the end screen overlay (z-index:10) so fireworks
+  // drawn on it are visible in front of the end screen background.
+  // J-16: canvas z-index must be > endScreenDiv z-index (10), so use 20.
+  canvas.style.position = 'relative';
+  canvas.style.zIndex = '20';
   document.body.appendChild(canvas);
 
   const state: GameState = createInitialState(canvas.width, canvas.height);
@@ -283,7 +288,12 @@ export function initRenderer(canvasId: string): void {
     ctx.fillText('Survived: ' + String(score) + 's', canvas.width / 2, canvas.height / 2 + 50);
   }
 
-  // Create a DOM overlay div to show score as text
+  // Create a DOM overlay div to show score as text.
+  // J-16: This div sits BEHIND the canvas (z-index:10 < canvas z-index:20).
+  // The score and Play Again button within it must be in front of the canvas
+  // so they are readable. We achieve this by giving the endScreenDiv
+  // position:fixed with z-index:10, but the score and button elements get
+  // z-index:30 so they appear above the canvas (z-index:20).
   const endScreenDiv = document.createElement('div');
   endScreenDiv.setAttribute('data-screen', 'end');
   endScreenDiv.style.cssText = [
@@ -310,12 +320,16 @@ export function initRenderer(canvasId: string): void {
 
   const endScoreEl = document.createElement('div');
   endScoreEl.setAttribute('data-score-display', 'true');
-  endScoreEl.style.cssText = 'font-size:28px;font-weight:bold';
+  // J-16: score display must be above the fireworks canvas (z-index:20).
+  // Use position:relative and z-index:30.
+  endScoreEl.style.cssText = 'font-size:28px;font-weight:bold;position:relative;z-index:30';
   endScreenDiv.appendChild(endScoreEl);
 
   // Play Again button
   const playAgainBtn = document.createElement('button');
   playAgainBtn.textContent = 'Play Again';
+  // J-16: button must be above the fireworks canvas (z-index:20).
+  // Use position:relative and z-index:30.
   playAgainBtn.style.cssText = [
     'margin-top:30px',
     'padding:12px 28px',
@@ -328,6 +342,8 @@ export function initRenderer(canvasId: string): void {
     'border-radius:8px',
     'cursor:pointer',
     'box-shadow:0 4px 16px rgba(0,0,0,0.5)',
+    'position:relative',
+    'z-index:30',
   ].join(';');
   endScreenDiv.appendChild(playAgainBtn);
 
@@ -389,7 +405,9 @@ export function initRenderer(canvasId: string): void {
     }
 
     if (gameOver) {
+      // Draw end screen background on canvas (behind fireworks)
       drawEndScreen(isWin);
+      // Draw fireworks ON TOP of the canvas end screen drawing
       if (fireworksActive) {
         updateFireworks();
         drawFireworks();
