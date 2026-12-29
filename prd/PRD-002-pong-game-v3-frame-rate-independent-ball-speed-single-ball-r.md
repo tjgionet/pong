@@ -17,15 +17,23 @@ Personas: child aged 5 and up, Android phone user, desktop user
 ### J-18 The ball takes the same time from top to bottom on every device and at every angle
 Requires: J-8, J-11, J-13. Anchors: `src/`.
 
-- A ball takes the same time to go from the top of the play area to the bottom on screens that refresh 60, 90 and 120 times a second [subject: ball crossing time same at every refresh rate; serves 1]
-- A ball moving at 35° or 70° to either side takes the same time to go from the top of the play area to the bottom as a ball going straight down [subject: ball crossing time same at every angle; serves 1]
+- A ball takes the same time to go from the top of the play area to the bottom on a screen that refreshes 60 times a second [subject: ball crossing time same at 60hz; serves 1]
+- A ball takes the same time to go from the top of the play area to the bottom on a screen that refreshes 90 times a second [subject: ball crossing time same at 90hz; serves 1]
+- A ball takes the same time to go from the top of the play area to the bottom on a screen that refreshes 120 times a second [subject: ball crossing time same at 120hz; serves 1]
+- A ball moving at 35° to the left takes the same time to go from the top of the play area to the bottom as a ball going straight down [subject: ball crossing time same at 35 left; serves 1]
+- A ball moving at 35° to the right takes the same time to go from the top of the play area to the bottom as a ball going straight down [subject: ball crossing time same at 35 right; serves 1]
+- A ball moving at 70° to the left takes the same time to go from the top of the play area to the bottom as a ball going straight down [subject: ball crossing time same at 70 left; serves 1]
+- A ball moving at 70° to the right takes the same time to go from the top of the play area to the bottom as a ball going straight down [subject: ball crossing time same at 70 right; serves 1]
 - At the start of a game the ball takes between 2.7 and 3.3 seconds to go from the top of the play area to the bottom [subject: ball crossing time about 3 seconds at the start; replaces J-8#2; serves 1]
 - The ball's vertical speed goes up at 20, 40, 60, 80 and 100 seconds after game start, and time does not change it between those moments [subject: ball vertical speed goes up every 20 seconds; replaces J-8#1; serves 6]
 - Each time the ball's vertical speed goes up it goes up by the same amount, and after 100 seconds it is between 1.9 and 2.1 times what it was at the start [subject: ball vertical speed steps are equal and reach double; serves 6]
-- A ball that bounces off the player's bumper, the computer's bumper or a side wall has the same vertical speed after the bounce as before it [subject: bounce keeps ball vertical speed; serves 6]
+- A ball that bounces off the player's bumper or a side wall has the same vertical speed after the bounce as before it [subject: bounce off player bumper or side wall keeps vy; serves 6]
+- A ball that bounces off the computer's bumper at any angle up to 70° has the same vertical speed after the bounce as before it [subject: bounce off computer bumper keeps vy at any angle; serves 6]
 - A ball that hits an obstacle has the same vertical speed after the hit as before it, whatever the effect of the hit [subject: obstacle hit keeps ball vertical speed; replaces J-13#3, J-13#5, J-13#10; serves 6, 7]
-- A game started with Play Again begins with the ball at the vertical speed of the start of a game [subject: play again resets ball vertical speed; replaces J-11#9; serves 6]
-- The velocity the game reports for a ball is the distance in pixels the ball moves in a sixtieth of a second, on every screen [subject: reported ball velocity is per sixtieth of a second; serves 1]
+- A game started with Play Again after a loss begins with the ball at the vertical speed of the start of a game [subject: play again after loss resets ball vertical speed; replaces J-11#9; serves 6]
+- A game started with Play Again after a win (surviving 120 seconds) begins with the ball at the vertical speed of the start of a game [subject: play again after win resets ball vertical speed; serves 6]
+- The velocity the game reports for ball 1 (data-ball-vy) is the distance in pixels the ball moves in a sixtieth of a second, on every screen [subject: reported ball1 velocity is per sixtieth of a second; serves 1]
+- The velocity the game reports for ball 2 (data-ball2-vy) is the distance in pixels that ball moves in a sixtieth of a second, on every screen [subject: reported ball2 velocity is per sixtieth of a second; serves 1]
 
 ### J-15 Ball respawn only after all balls have left play
 Requires: J-18. Anchors: `src/`.
