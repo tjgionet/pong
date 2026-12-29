@@ -512,3 +512,5 @@
 {"op":"status","id":"618290c5-e610-4b55-8a8f-3d2623d8c8ee","status":"superseded"}
 {"op":"node","node":{"id":"cbc9b3a0-6326-4920-ab73-0dfb7d80485a","graph":"exploration","kind":"challenge-dismissal","title":"challenge-dismissal of 6889cc44-c03c-4402-b30c-25f336727dbd","payload":{"challengeId":"6889cc44-c03c-4402-b30c-25f336727dbd","by":"tjgionet","reason":"Answered: J-20 1 is about each return and J-20 2 about 40 returns in one game.","at":"2026-12-29T18:41:56.165Z"},"status":"open"}}
 {"op":"status","id":"6889cc44-c03c-4402-b30c-25f336727dbd","status":"superseded"}
+{"op":"node","node":{"id":"8e472859-1595-493f-945c-da40ee546faa","graph":"exploration","kind":"challenge-dismissal","title":"challenge-dismissal of 719c6d68-3fe9-42d4-81d4-086cf755107f","payload":{"challengeId":"719c6d68-3fe9-42d4-81d4-086cf755107f","by":"tjgionet","reason":"Answered: J-23 6 keeps the bumper inside the court.","at":"2026-12-29T18:42:37.628Z"},"status":"open"}}
+{"op":"status","id":"719c6d68-3fe9-42d4-81d4-086cf755107f","status":"superseded"}
