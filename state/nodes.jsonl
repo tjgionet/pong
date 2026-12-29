@@ -518,3 +518,5 @@
 {"op":"status","id":"970148f1-29de-4539-8fdd-e3586a36a8d8","status":"superseded"}
 {"op":"node","node":{"id":"1ea1f92f-9dea-4475-bdab-38f787084e7c","graph":"exploration","kind":"challenge-dismissal","title":"challenge-dismissal of d361b569-cc4f-4f96-9a1f-b0801f947e59","payload":{"challengeId":"d361b569-cc4f-4f96-9a1f-b0801f947e59","by":"tjgionet","reason":"Answered: J-21 6 says a key held when the page is hidden moves nothing afterwards.","at":"2026-12-29T18:42:47.569Z"},"status":"open"}}
 {"op":"status","id":"d361b569-cc4f-4f96-9a1f-b0801f947e59","status":"superseded"}
+{"op":"node","node":{"id":"18654e46-dad0-4563-a460-0c812b502531","graph":"exploration","kind":"challenge-dismissal","title":"challenge-dismissal of 2550f041-11fd-45b2-9690-66770d8fcf79","payload":{"challengeId":"2550f041-11fd-45b2-9690-66770d8fcf79","by":"tjgionet","reason":"Answered: J-22 5 keeps the place of each ball and bumper in the court.","at":"2026-12-29T18:42:52.335Z"},"status":"open"}}
+{"op":"status","id":"2550f041-11fd-45b2-9690-66770d8fcf79","status":"superseded"}
