@@ -559,3 +559,5 @@
 {"op":"status","id":"d7cd5f2d-8378-4b3d-9743-281d0d2d6e08","status":"superseded"}
 {"op":"node","node":{"id":"747fa10b-7c66-43d8-bda5-4da73029f67a","graph":"exploration","kind":"challenge-dismissal","title":"challenge-dismissal of 1f69f0cd-001d-4b46-bcf3-9467776fae56","payload":{"challengeId":"1f69f0cd-001d-4b46-bcf3-9467776fae56","by":"tjgionet","reason":"Answered: J-21 6 now ends a finger's drag as it ends a held key.","at":"2026-12-29T18:53:23.360Z"},"status":"open"}}
 {"op":"status","id":"1f69f0cd-001d-4b46-bcf3-9467776fae56","status":"superseded"}
+{"op":"node","node":{"id":"17a783e8-0852-402c-9efc-b69cbfad8097","graph":"exploration","kind":"challenge-dismissal","title":"challenge-dismissal of 936cf92e-16cc-4147-afab-e11c6757a531","payload":{"challengeId":"936cf92e-16cc-4147-afab-e11c6757a531","by":"tjgionet","reason":"One test can check it: a table of four screen sizes.","at":"2026-12-29T18:53:30.692Z"},"status":"open"}}
+{"op":"status","id":"936cf92e-16cc-4147-afab-e11c6757a531","status":"superseded"}
