@@ -567,3 +567,5 @@
 {"op":"status","id":"f047ac7a-4a53-49fd-8b18-4e8aca7d1f80","status":"superseded"}
 {"op":"node","node":{"id":"7d4389f3-e574-4a96-bfe2-af69441d2cf1","graph":"exploration","kind":"challenge-dismissal","title":"challenge-dismissal of 5605a43d-4a81-4339-95a4-39e012a95e93","payload":{"challengeId":"5605a43d-4a81-4339-95a4-39e012a95e93","by":"tjgionet","reason":"Covered: A and D are movement keys, and J-23 4 refines all four rules of J-3.","at":"2026-12-29T18:54:14.289Z"},"status":"open"}}
 {"op":"status","id":"5605a43d-4a81-4339-95a4-39e012a95e93","status":"superseded"}
+{"op":"node","node":{"id":"5a687f35-5592-40af-abfc-af5f3304807f","graph":"exploration","kind":"challenge-dismissal","title":"challenge-dismissal of c9092aa5-0907-49f9-8b85-e4b96dcb7359","payload":{"challengeId":"c9092aa5-0907-49f9-8b85-e4b96dcb7359","by":"tjgionet","reason":"Answered: J-22 5 now keeps the place of each obstacle too.","at":"2026-12-29T18:54:18.763Z"},"status":"open"}}
+{"op":"status","id":"c9092aa5-0907-49f9-8b85-e4b96dcb7359","status":"superseded"}
