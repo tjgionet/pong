@@ -31,9 +31,9 @@ The product's PRD graph. Status is a cache: the factory's proof query decides wh
 | J-15 | Ball respawn only after all balls have left play | J-18 | `src/` | open |
 | J-16 | Fireworks drawn in front of end screen at full brightness, with score and Play Again readable | J-11 | `src/` | open |
 | J-17 | Remove computer bumper speed ramp: bumper aligns with ball at constant speed from start to end | J-8 | `src/` | open |
-| J-19 | Cap all ball angles at 45°: player bumper edges, new ball, obstacle, and split | J-18, J-15, J-6, J-13 | `src/` | open |
-| J-20 | Computer bumper returns every ball at a random angle of up to 45° | J-19, J-7 | `src/` | open |
-| J-21 | Pause everything while the game cannot be seen; resume instantly when visible again | J-18 | `src/` | open |
-| J-22 | Responsive court: largest 2:3 rectangle that fits the screen, stable across resize and orientation change | J-2 | `src/` | open |
-| J-23 | Steady keyboard speed: bumper moves at one fixed speed while a key is held, stops on release | J-3 | `src/` | open |
-| J-24 | Touch drag moves bumper proportionally to finger travel relative to court size | J-4, J-22 | `src/` | open |
+| J-19 | No ball moves at more than 45° from straight up or down | J-18, J-6, J-13 | `src/` | open |
+| J-20 | The computer's bumper returns every ball at a random angle | J-18, J-7 | `src/` | open |
+| J-21 | The game stands still while it cannot be seen | J-18 | `src/` | open |
+| J-22 | The whole court fits every screen | J-2 | `src/` | open |
+| J-23 | A held key moves the bumper at one steady speed | J-3 | `src/` | open |
+| J-24 | The bumper moves as far on the screen as the finger | J-4, J-22 | `src/` | open |
