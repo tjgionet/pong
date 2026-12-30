@@ -92,12 +92,15 @@ test(
 
     // We need to get the ball to a side wall with a non-zero vx.
     // Teleport the ball near the right wall with vx>0 (moving right).
-    const teleported = await page.evaluate((canvasW: number) => {
+    const teleported = await page.evaluate(async (canvasW: number) => {
       const w = window as unknown as Record<string, unknown>;
       if (typeof w['__test_teleportBall'] === 'function') {
         const fn = w['__test_teleportBall'] as (x: number, y: number, vx: number, vy: number) => void;
         // Place near right wall, moving right at speed 5, down at speed 5
         fn(canvasW - 2, 100, 5, 5);
+        // The canvas tells of the ball as last drawn: until a frame is drawn, that is the ball before the teleport, which
+        // since J-15 may already be moving left.
+        for (let i = 0; i < 2; i++) await new Promise(requestAnimationFrame);
         return true;
       }
       return false;
