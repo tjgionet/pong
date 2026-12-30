@@ -1,5 +1,5 @@
 import { createInitialState, type GameState, type Ball } from './game.ts';
-import { computeBounceAngle } from './physics.ts';
+import { computeBounceAngle, computerReturnVx } from './physics.ts';
 import { moveComputerBumper } from './computer.ts';
 import { OBSTACLE_POSITIONS, type ObstacleRect } from './obstacles.ts';
 import { applyObstacleCollision } from './obstacleCollision.ts';
@@ -428,15 +428,8 @@ export function initRenderer(canvasId: string): void {
     // J-18: preserve vertical speed (|vy|)
     const vertSpeed = Math.abs(b.vy);
 
-    const hitX = Math.max(cp.x, Math.min(cp.x + cp.width, b.x));
-    const bumperCentreX = cp.x + cp.width / 2;
-    const halfWidth = cp.width / 2;
-    const offsetFraction = (hitX - bumperCentreX) / halfWidth;
-
-    const angleDeg = computeBounceAngle(offsetFraction);
-    const angleRad = (angleDeg * Math.PI) / 180;
-
-    b.vx = vertSpeed * Math.sin(angleRad) / Math.abs(Math.cos(angleRad));
+    // J-20: a random direction within 45° of straight down
+    b.vx = computerReturnVx(vertSpeed, Math.random());
     b.vy = vertSpeed; // positive = downward after computer bumper bounce
     b.y = cp.y + cp.height + b.radius + 1;
   }
