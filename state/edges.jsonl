@@ -319,3 +319,4 @@
 {"op":"edge","edge":{"src":"d0a2ee98-b56d-48c8-b3ac-834026d45a38","dst":"25781234-3b39-4585-a10e-3bcdea0df481","kind":"supersedes"}}
 {"op":"edge","edge":{"src":"tests/J-18/vertical-speed.spec.ts","dst":"J-18","kind":"proves"}}
 {"op":"edge","edge":{"src":"tests/J-22/court-fit.spec.ts","dst":"J-22","kind":"proves"}}
+{"op":"edge","edge":{"src":"tests/J-23/bumper-movement.spec.ts","dst":"J-23","kind":"proves"}}
