@@ -13,10 +13,10 @@ import { applyObstacleCollision } from './obstacleCollision.ts';
 export function initRenderer(canvasId: string): void {
   const canvas = document.createElement('canvas');
   canvas.id = canvasId;
+  // J-22: the court's own units. Its size on screen is set by the page's CSS.
   canvas.width = 400;
   canvas.height = 600;
   canvas.style.display = 'block';
-  canvas.style.margin = '0 auto';
   canvas.style.background = '#000';
   canvas.style.position = 'relative';
   canvas.style.zIndex = '20';
@@ -763,7 +763,10 @@ export function initRenderer(canvasId: string): void {
     if (gameOver) return;
     if (touchStartX === null || e.changedTouches.length === 0) return;
     const currentX = e.changedTouches[0].clientX;
-    const delta = currentX - touchStartX;
+    // J-22: the finger moves in screen pixels, the bumper in court units
+    const shownWidth = canvas.getBoundingClientRect().width;
+    const scale = shownWidth > 0 ? state.canvasWidth / shownWidth : 1;
+    const delta = (currentX - touchStartX) * scale;
     touchStartX = currentX;
     state.playerBumper.x = Math.max(0, Math.min(
       state.canvasWidth - state.playerBumper.width,
