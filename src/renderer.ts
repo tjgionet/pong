@@ -1,5 +1,5 @@
 import { createInitialState, type GameState, type Ball } from './game.ts';
-import { computeBounceAngle } from './physics.ts';
+import { computeBounceAngle, randomReturnAngle } from './physics.ts';
 import { moveComputerBumper } from './computer.ts';
 import { OBSTACLE_POSITIONS, type ObstacleRect } from './obstacles.ts';
 import { applyObstacleCollision } from './obstacleCollision.ts';
@@ -86,6 +86,11 @@ export function initRenderer(canvasId: string): void {
 
   // ─── Test hooks ────────────────────────────────────────────────────────────
 
+  // The canvas tells of a ball a hook has placed at once, not only from the next frame
+  function reportPlacedBall(): void {
+    updateBallAttrs(Number(canvas.getAttribute('data-game-elapsed-ms')));
+  }
+
   (window as unknown as Record<string, unknown>)['__test_setElapsedMs'] = (ms: number) => {
     elapsedMsOverride = ms;
   };
@@ -99,6 +104,7 @@ export function initRenderer(canvasId: string): void {
     state.ball.vx = vx;
     state.ball.vy = vy;
     state.ball.active = true;
+    reportPlacedBall();
   };
 
   (window as unknown as Record<string, unknown>)['__test_setSecondBall'] = (
@@ -109,6 +115,7 @@ export function initRenderer(canvasId: string): void {
     state.ball2.vx = vx;
     state.ball2.vy = vy;
     state.ball2.active = true;
+    reportPlacedBall();
   };
 
   (window as unknown as Record<string, unknown>)['__test_drainBall'] = () => {
@@ -428,15 +435,10 @@ export function initRenderer(canvasId: string): void {
     // J-18: preserve vertical speed (|vy|)
     const vertSpeed = Math.abs(b.vy);
 
-    const hitX = Math.max(cp.x, Math.min(cp.x + cp.width, b.x));
-    const bumperCentreX = cp.x + cp.width / 2;
-    const halfWidth = cp.width / 2;
-    const offsetFraction = (hitX - bumperCentreX) / halfWidth;
+    // J-20: a random angle from straight down, wherever on the bumper the ball lands
+    const angleRad = (randomReturnAngle(Math.random) * Math.PI) / 180;
 
-    const angleDeg = computeBounceAngle(offsetFraction);
-    const angleRad = (angleDeg * Math.PI) / 180;
-
-    b.vx = vertSpeed * Math.sin(angleRad) / Math.abs(Math.cos(angleRad));
+    b.vx = vertSpeed * Math.tan(angleRad);
     b.vy = vertSpeed; // positive = downward after computer bumper bounce
     b.y = cp.y + cp.height + b.radius + 1;
   }
