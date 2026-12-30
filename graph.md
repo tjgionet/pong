@@ -27,13 +27,13 @@ The product's PRD graph. Status is a cache: the factory's proof query decides wh
 | J-11 | Win condition: surviving 2 full minutes ends game with fireworks | J-9, J-10 | `src/` | delivered |
 | J-12 | Obstacles: appear at 30s, 60s, 90s and persist until game ends | J-9 | `src/` | delivered |
 | J-13 | Obstacle collision effects: random direction, speed-up, and ball split (90s+) | J-12 | `src/` | delivered |
-| J-18 | The ball takes the same time from top to bottom on every device and at every angle | J-8, J-11, J-13 | `src/` | open |
-| J-15 | Ball respawn only after all balls have left play | J-18 | `src/` | open |
-| J-16 | Fireworks drawn in front of end screen at full brightness, with score and Play Again readable | J-11 | `src/` | open |
-| J-17 | Remove computer bumper speed ramp: bumper aligns with ball at constant speed from start to end | J-8 | `src/` | open |
-| J-19 | No ball moves at more than 45° from straight up or down | J-18, J-6, J-13 | `src/` | open |
-| J-20 | The computer's bumper returns every ball at a random angle | J-18, J-7 | `src/` | open |
-| J-21 | The game stands still while it cannot be seen | J-18 | `src/` | open |
-| J-22 | The whole court fits every screen | J-2 | `src/` | open |
-| J-23 | A held key moves the bumper at one steady speed | J-3 | `src/` | open |
-| J-24 | The bumper moves as far on the screen as the finger | J-4, J-22 | `src/` | open |
+| J-18 | The ball takes the same time from top to bottom on every device and at every angle | J-8, J-11, J-13 | `src/` | delivered |
+| J-15 | Ball respawn only after all balls have left play | J-18 | `src/` | delivered |
+| J-16 | Fireworks drawn in front of end screen at full brightness, with score and Play Again readable | J-11 | `src/` | delivered |
+| J-17 | Remove computer bumper speed ramp: bumper aligns with ball at constant speed from start to end | J-8 | `src/` | delivered |
+| J-19 | No ball moves at more than 45° from straight up or down | J-18, J-6, J-13 | `src/` | delivered |
+| J-20 | The computer's bumper returns every ball at a random angle | J-18, J-7 | `src/` | delivered |
+| J-21 | The game stands still while it cannot be seen | J-18 | `src/` | delivered |
+| J-22 | The whole court fits every screen | J-2 | `src/` | delivered |
+| J-23 | A held key moves the bumper at one steady speed | J-3 | `src/` | delivered |
+| J-24 | The bumper moves as far on the screen as the finger | J-4, J-22 | `src/` | delivered |
