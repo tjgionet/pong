@@ -749,28 +749,39 @@ export function initRenderer(canvasId: string): void {
     pressedKeys.clear();
   });
 
-  let touchStartX: number | null = null;
+  // J-24: the bumper follows one finger, so another finger on the court cannot make it jump
+  let drag: { id: number; x: number } | null = null;
   canvas.addEventListener('touchstart', (e: TouchEvent) => {
     e.preventDefault();
     if (gameOver) return;
-    if (e.changedTouches.length > 0) touchStartX = e.changedTouches[0].clientX;
+    const current = drag;
+    if (current && Array.from(e.touches).some(t => t.identifier === current.id)
+      && !Array.from(e.changedTouches).some(t => t.identifier === current.id)) return;
+    if (e.changedTouches.length === 0) return;
+    const touch = e.changedTouches[0];
+    drag = { id: touch.identifier, x: touch.clientX };
   }, { passive: false });
   canvas.addEventListener('touchmove', (e: TouchEvent) => {
     e.preventDefault();
-    if (gameOver) return;
-    if (touchStartX === null || e.changedTouches.length === 0) return;
-    const currentX = e.changedTouches[0].clientX;
+    const current = drag;
+    if (gameOver || !current) return;
+    const touch = Array.from(e.changedTouches).find(t => t.identifier === current.id);
+    if (!touch) return;
     // J-22: the finger moves in screen pixels, the bumper in court units
     const shownWidth = canvas.getBoundingClientRect().width;
     const scale = shownWidth > 0 ? state.canvasWidth / shownWidth : 1;
-    const delta = (currentX - touchStartX) * scale;
-    touchStartX = currentX;
+    const delta = (touch.clientX - current.x) * scale;
+    current.x = touch.clientX;
     state.playerBumper.x = Math.max(0, Math.min(
       state.canvasWidth - state.playerBumper.width,
       state.playerBumper.x + delta
     ));
   }, { passive: false });
-  canvas.addEventListener('touchend', (_e: TouchEvent) => { touchStartX = null; });
+  const endDrag = (e: TouchEvent) => {
+    if (Array.from(e.changedTouches).some(t => t.identifier === drag?.id)) drag = null;
+  };
+  canvas.addEventListener('touchend', endDrag);
+  canvas.addEventListener('touchcancel', endDrag);
 
   void frozenScore;
 }
