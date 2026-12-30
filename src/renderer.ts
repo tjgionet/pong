@@ -360,6 +360,8 @@ export function initRenderer(canvasId: string): void {
   let respawnTimer: ReturnType<typeof setTimeout> | null = null;
   const RESPAWN_DELAY_MS = 1000;
   const MAX_LAUNCH_ANGLE_DEG = 45;
+  // J-20: the widest angle from straight down of a return by the computer's bumper
+  const MAX_RETURN_ANGLE_DEG = 45;
 
   // J-15: every new ball leaves the computer's bumper, centred, at a random angle.
   // The vertical speed is that of the game now; only vx depends on the angle.
@@ -428,15 +430,10 @@ export function initRenderer(canvasId: string): void {
     // J-18: preserve vertical speed (|vy|)
     const vertSpeed = Math.abs(b.vy);
 
-    const hitX = Math.max(cp.x, Math.min(cp.x + cp.width, b.x));
-    const bumperCentreX = cp.x + cp.width / 2;
-    const halfWidth = cp.width / 2;
-    const offsetFraction = (hitX - bumperCentreX) / halfWidth;
+    // J-20: a random angle, wherever on the bumper the ball lands
+    const angleDeg = (Math.random() * 2 - 1) * MAX_RETURN_ANGLE_DEG;
 
-    const angleDeg = computeBounceAngle(offsetFraction);
-    const angleRad = (angleDeg * Math.PI) / 180;
-
-    b.vx = vertSpeed * Math.sin(angleRad) / Math.abs(Math.cos(angleRad));
+    b.vx = vertSpeed * Math.tan((angleDeg * Math.PI) / 180);
     b.vy = vertSpeed; // positive = downward after computer bumper bounce
     b.y = cp.y + cp.height + b.radius + 1;
   }
