@@ -44,6 +44,8 @@ export function initRenderer(canvasId: string): void {
   let elapsedMsOverride: number | null = null;
   let gameStartTime: number = performance.now();
   let frozenScore: number | null = null;
+  // J-21: when the page was hidden; null while it is shown
+  let hiddenAt: number | null = null;
 
   const obstaclePositions: ObstacleRect[] = OBSTACLE_POSITIONS.map(o => ({ ...o }));
   let activeObstacleCount = 0;
@@ -358,6 +360,9 @@ export function initRenderer(canvasId: string): void {
   // ─── Ball spawning ─────────────────────────────────────────────────────────
 
   let respawnTimer: ReturnType<typeof setTimeout> | null = null;
+  // J-21: when the waiting ball is due, and what is left of its wait while the page is hidden
+  let respawnDueAt = 0;
+  let respawnRemainingMs: number | null = null;
   const RESPAWN_DELAY_MS = 1000;
   const MAX_LAUNCH_ANGLE_DEG = 45;
 
@@ -383,14 +388,16 @@ export function initRenderer(canvasId: string): void {
       clearTimeout(respawnTimer);
       respawnTimer = null;
     }
+    respawnRemainingMs = null;
   }
 
-  function scheduleRespawn(): void {
+  function scheduleRespawn(delayMs: number = RESPAWN_DELAY_MS): void {
     cancelRespawn();
+    respawnDueAt = performance.now() + delayMs;
     respawnTimer = setTimeout(() => {
       respawnTimer = null;
       if (!gameOver && ballsInPlay() === 0) spawnBall();
-    }, RESPAWN_DELAY_MS);
+    }, delayMs);
   }
 
   // ─── Ball collision helpers ─────────────────────────────────────────────────
@@ -634,6 +641,12 @@ export function initRenderer(canvasId: string): void {
   // ─── Game loop ─────────────────────────────────────────────────────────────
 
   function gameLoop(rafTimestamp: number): void {
+    // J-21: nothing happens while the page is hidden
+    if (hiddenAt !== null) {
+      requestAnimationFrame(gameLoop);
+      return;
+    }
+
     // Delta time in ms
     const dt = lastFrameTime !== null ? rafTimestamp - lastFrameTime : FRAME_MS;
     lastFrameTime = rafTimestamp;
@@ -737,6 +750,8 @@ export function initRenderer(canvasId: string): void {
   // so the computer's repeated keydown events change nothing.
   window.addEventListener('keydown', (e: KeyboardEvent) => {
     if (!LEFT_KEYS.includes(e.code) && !RIGHT_KEYS.includes(e.code)) return;
+    // J-21: a repeat of a key that was dropped is not a new press
+    if (e.repeat && !heldKeys.has(e.code)) return;
     if (!e.repeat) pressedKeys.add(e.code);
     heldKeys.add(e.code);
   });
@@ -771,6 +786,40 @@ export function initRenderer(canvasId: string): void {
     ));
   }, { passive: false });
   canvas.addEventListener('touchend', (_e: TouchEvent) => { touchStartX = null; });
+
+  // ─── J-21: the game stands still while it cannot be seen ───────────────────
+
+  function pause(): void {
+    if (hiddenAt !== null) return;
+    hiddenAt = performance.now();
+    if (respawnTimer !== null) {
+      const remaining = Math.max(0, respawnDueAt - hiddenAt);
+      cancelRespawn();
+      respawnRemainingMs = remaining;
+    }
+    // A key or finger still down must be pressed again
+    heldKeys.clear();
+    pressedKeys.clear();
+    touchStartX = null;
+  }
+
+  function resume(): void {
+    if (hiddenAt === null) return;
+    const awayMs = performance.now() - hiddenAt;
+    hiddenAt = null;
+    gameStartTime += awayMs;
+    fireworksStartTime += awayMs;
+    // The first frame shown counts as one ordinary frame
+    lastFrameTime = null;
+    if (respawnRemainingMs !== null) scheduleRespawn(respawnRemainingMs);
+  }
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) pause();
+    else resume();
+  });
+  // A page loaded in the background starts paused
+  if (document.hidden) pause();
 
   void frozenScore;
 }
