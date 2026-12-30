@@ -77,7 +77,6 @@ export function initRenderer(canvasId: string): void {
   }
 
   let currentRampLevel = 0;
-  let initialSpeedSeeded = false;
 
   // J-17: constant computer speed
   const COMPUTER_SPEED_CONSTANT = BASE_SPEED_PER_FRAME * 1.5;
@@ -356,23 +355,45 @@ export function initRenderer(canvasId: string): void {
     updateBallAttrs(currentElapsedMs);
   }
 
-  // ─── Ball collision helpers ─────────────────────────────────────────────────
+  // ─── Ball spawning ─────────────────────────────────────────────────────────
 
   let respawnTimer: ReturnType<typeof setTimeout> | null = null;
-  let lostSpeed = 0;
+  const RESPAWN_DELAY_MS = 1000;
+  const MAX_LAUNCH_ANGLE_DEG = 45;
 
-  // ─── J-18: When spawning after life loss, preserve the current vertical
-  // speed level (by keeping lostSpeed, which is set before level adjustment)
-  // We need to remember the VERTICAL speed (vy) at the moment of loss.
-  let lostVy = 0; // vertical speed (px/frame) at moment of life loss
-
-  function spawnBall(vy: number): void {
+  // J-15: every new ball leaves the computer's bumper, centred, at a random angle.
+  // The vertical speed is that of the game now; only vx depends on the angle.
+  function spawnBall(): void {
+    const cp = state.computerBumper;
+    const vy = speedForLevel(currentRampLevel);
+    const angleDeg = (Math.random() * 2 - 1) * MAX_LAUNCH_ANGLE_DEG;
     state.ball.x = state.canvasWidth / 2;
-    state.ball.y = state.ball.radius + 30;
-    state.ball.vx = 0;
+    state.ball.y = cp.y + cp.height + state.ball.radius + 1;
+    state.ball.vx = vy * Math.tan((angleDeg * Math.PI) / 180);
     state.ball.vy = vy;
     state.ball.active = true;
   }
+
+  function ballsInPlay(): number {
+    return (state.ball.active ? 1 : 0) + (state.ball2.active ? 1 : 0);
+  }
+
+  function cancelRespawn(): void {
+    if (respawnTimer !== null) {
+      clearTimeout(respawnTimer);
+      respawnTimer = null;
+    }
+  }
+
+  function scheduleRespawn(): void {
+    cancelRespawn();
+    respawnTimer = setTimeout(() => {
+      respawnTimer = null;
+      if (!gameOver && ballsInPlay() === 0) spawnBall();
+    }, RESPAWN_DELAY_MS);
+  }
+
+  // ─── Ball collision helpers ─────────────────────────────────────────────────
 
   function handlePlayerBumperCollision(b: Ball): void {
     const bp = state.playerBumper;
@@ -387,11 +408,6 @@ export function initRenderer(canvasId: string): void {
     const angleDeg = computeBounceAngle(offsetFraction);
     const angleRad = (angleDeg * Math.PI) / 180;
 
-    // Reconstruct velocity using the full speed (maintaining angle)
-    // but ensure |vy| is preserved from the incoming vertSpeed.
-    // The total speed might differ if angle changed, but vertSpeed is fixed.
-    // vy_new = -vertSpeed * cos(angle), vx_new = vertSpeed / cos(angle) * sin(angle)
-    // But we want |vy_new| = vertSpeed regardless of angle.
     // vx_new = vertSpeed * tan(angleRad), vy_new = -vertSpeed
     b.vx = vertSpeed * Math.sin(angleRad) / Math.abs(Math.cos(angleRad));
     b.vy = -vertSpeed;
@@ -448,7 +464,7 @@ export function initRenderer(canvasId: string): void {
     // to equal the incoming |vy|.
     const incomingVy = Math.abs(b.vy);
 
-    const ballCount = (state.ball.active ? 1 : 0) + (state.ball2.active ? 1 : 0);
+    const ballCount = ballsInPlay();
 
     const result = applyObstacleCollision({
       elapsedMs: currentElapsedMs,
@@ -458,29 +474,22 @@ export function initRenderer(canvasId: string): void {
       random: Math.random,
     });
 
-    // Preserve vertical speed: rescale vy to match incomingVy, adjust vx accordingly
-    // We keep the direction (sign) of vy but fix the magnitude.
+    // Keep the direction (sign) of vy but fix the magnitude.
     const newVySign = result.vy >= 0 ? 1 : -1;
-    const newVy = newVySign * incomingVy;
-    const newVxSign = result.vx >= 0 ? 1 : -1;
-    const newVxMag = Math.abs(result.vx);
-    // Rescale vx to preserve the angle ratio from the result, but with fixed |vy|
-    // The original result speed = sqrt(result.vx² + result.vy²)
-    // We want new |vy| = incomingVy, keep vx direction
-    b.vx = newVxSign * newVxMag;
-    b.vy = newVy;
+    b.vx = result.vx;
+    b.vy = newVySign * incomingVy;
 
-    if (result.split && !state.ball2.active && ballCount < 2) {
-      state.ball2.x = b.x;
-      state.ball2.y = b.y;
+    // The ball that is left may be either of the two, so the split takes the free one.
+    const other = b === state.ball ? state.ball2 : state.ball;
+    if (result.split && !other.active && ballCount < 2) {
+      other.x = b.x;
+      other.y = b.y;
       // For split ball, also preserve vertical speed
       const sv = result.splitVy !== undefined ? result.splitVy : -result.vy;
       const svSign = sv >= 0 ? 1 : -1;
-      const svx = result.splitVx !== undefined ? result.splitVx : result.vx;
-      const svxSign = svx >= 0 ? 1 : -1;
-      state.ball2.vx = svxSign * Math.abs(svx);
-      state.ball2.vy = svSign * incomingVy;
-      state.ball2.active = true;
+      other.vx = result.splitVx !== undefined ? result.splitVx : result.vx;
+      other.vy = svSign * incomingVy;
+      other.active = true;
     }
   }
 
@@ -557,10 +566,7 @@ export function initRenderer(canvasId: string): void {
   // ─── Reset ─────────────────────────────────────────────────────────────────
 
   function resetGame(): void {
-    if (respawnTimer !== null) {
-      clearTimeout(respawnTimer);
-      respawnTimer = null;
-    }
+    cancelRespawn();
 
     gameOver = false;
     isWin = false;
@@ -576,9 +582,6 @@ export function initRenderer(canvasId: string): void {
 
     // J-18: reset ramp level
     currentRampLevel = 0;
-    initialSpeedSeeded = false;
-    lostSpeed = 0;
-    lostVy = 0;
 
     activeObstacleCount = 0;
 
@@ -593,17 +596,13 @@ export function initRenderer(canvasId: string): void {
     state.computerBumper.width = fresh.computerBumper.width;
     state.computerBumper.height = fresh.computerBumper.height;
 
-    state.ball.x = fresh.ball.x;
-    state.ball.y = fresh.ball.y;
-    state.ball.vx = fresh.ball.vx;
-    state.ball.vy = fresh.ball.vy;
-    state.ball.active = true;
-
     state.ball2.active = false;
     state.ball2.x = fresh.ball2.x;
     state.ball2.y = fresh.ball2.y;
     state.ball2.vx = fresh.ball2.vx;
     state.ball2.vy = fresh.ball2.vy;
+
+    spawnBall();
 
     hideEndScreen();
 
@@ -620,7 +619,7 @@ export function initRenderer(canvasId: string): void {
     isWin = win;
     state.ball.active = false;
     state.ball2.active = false;
-    if (respawnTimer !== null) { clearTimeout(respawnTimer); respawnTimer = null; }
+    cancelRespawn();
     if (win) launchFireworks();
     showEndScreen(win);
   }
@@ -679,27 +678,8 @@ export function initRenderer(canvasId: string): void {
     // ─── J-18: Speed ramp by elapsed time ──────────────────────────────────
     const targetLevel = rampLevel(currentElapsed);
 
-    if (!initialSpeedSeeded) {
-      // Set initial speed for ball (regardless of what createInitialState set)
-      const targetVy = speedForLevel(0); // BASE_SPEED_PER_FRAME
-      if (state.ball.active) {
-        // Keep direction, just set |vy| = targetVy, adjust vx proportionally
-        const curSpeed = Math.sqrt(state.ball.vx * state.ball.vx + state.ball.vy * state.ball.vy);
-        if (curSpeed > 0) {
-          // Scale so that |vy| = targetVy
-          state.ball.vx = state.ball.vx * (targetVy / Math.abs(state.ball.vy !== 0 ? state.ball.vy : curSpeed));
-          state.ball.vy = state.ball.vy > 0 ? targetVy : -targetVy;
-        } else {
-          state.ball.vx = 0;
-          state.ball.vy = targetVy;
-        }
-      }
-      initialSpeedSeeded = true;
-      currentRampLevel = targetLevel;
-    } else if (targetLevel !== currentRampLevel) {
-      // Advance one level at a time
-      const newLevel = targetLevel;
-      const speedDelta = (newLevel - currentRampLevel) * SPEED_STEP;
+    if (targetLevel !== currentRampLevel) {
+      const speedDelta = (targetLevel - currentRampLevel) * SPEED_STEP;
       // Apply to both balls: add speedDelta to |vy|, preserve sign and vx
       if (state.ball.active) {
         const sign = state.ball.vy >= 0 ? 1 : -1;
@@ -709,7 +689,7 @@ export function initRenderer(canvasId: string): void {
         const sign2 = state.ball2.vy >= 0 ? 1 : -1;
         state.ball2.vy = sign2 * (Math.abs(state.ball2.vy) + speedDelta);
       }
-      currentRampLevel = newLevel;
+      currentRampLevel = targetLevel;
     }
     // ────────────────────────────────────────────────────────────────────────
 
@@ -722,9 +702,6 @@ export function initRenderer(canvasId: string): void {
 
     let livesLostThisTick = 0;
     if (state.ball.active && state.ball.y - state.ball.radius > state.canvasHeight) {
-      // J-18: record the vertical speed at moment of loss (after ramp applied)
-      lostVy = Math.abs(state.ball.vy);
-      lostSpeed = Math.sqrt(state.ball.vx * state.ball.vx + state.ball.vy * state.ball.vy);
       state.ball.active = false;
       livesLostThisTick++;
     }
@@ -738,21 +715,12 @@ export function initRenderer(canvasId: string): void {
     }
 
     if (livesLostThisTick > 0) {
-      const newLives = Math.max(0, state.lives - livesLostThisTick);
-      state.lives = newLives;
+      state.lives = Math.max(0, state.lives - livesLostThisTick);
       if (state.lives === 0) {
         triggerGameOver(currentElapsed, false);
-      } else {
-        if (!state.ball.active) {
-          // J-18: use the vertical speed at the time of loss
-          const capturedVy = lostVy > 0 ? lostVy : speedForLevel(currentRampLevel);
-          respawnTimer = setTimeout(() => {
-            respawnTimer = null;
-            if (!gameOver) {
-              spawnBall(capturedVy);
-            }
-          }, 1000);
-        }
+      } else if (ballsInPlay() === 0) {
+        // J-15: a new ball only once every ball has left play
+        scheduleRespawn();
       }
     }
 
@@ -760,6 +728,7 @@ export function initRenderer(canvasId: string): void {
     requestAnimationFrame(gameLoop);
   }
 
+  spawnBall();
   updateObstacleAttrs();
   draw(0);
   requestAnimationFrame(gameLoop);
@@ -803,7 +772,5 @@ export function initRenderer(canvasId: string): void {
   }, { passive: false });
   canvas.addEventListener('touchend', (_e: TouchEvent) => { touchStartX = null; });
 
-  void respawnTimer;
   void frozenScore;
-  void lostSpeed;
 }
