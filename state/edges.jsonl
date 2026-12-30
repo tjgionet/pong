@@ -324,3 +324,4 @@
 {"op":"edge","edge":{"src":"3c38c701-88f3-49ff-96f8-2cf46b1631da","dst":"J-24#1","kind":"challenges"}}
 {"op":"edge","edge":{"src":"3c38c701-88f3-49ff-96f8-2cf46b1631da","dst":"J-24#2","kind":"challenges"}}
 {"op":"edge","edge":{"src":"3c38c701-88f3-49ff-96f8-2cf46b1631da","dst":"J-24#3","kind":"challenges"}}
+{"op":"edge","edge":{"src":"tests/J-24/finger-drag.spec.ts","dst":"J-24","kind":"proves"}}
