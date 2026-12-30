@@ -320,3 +320,4 @@
 {"op":"edge","edge":{"src":"tests/J-18/vertical-speed.spec.ts","dst":"J-18","kind":"proves"}}
 {"op":"edge","edge":{"src":"tests/J-22/court-fit.spec.ts","dst":"J-22","kind":"proves"}}
 {"op":"edge","edge":{"src":"tests/J-23/bumper-movement.spec.ts","dst":"J-23","kind":"proves"}}
+{"op":"edge","edge":{"src":"tests/J-15/respawn.spec.ts","dst":"J-15","kind":"proves"}}
