@@ -26,7 +26,15 @@ export function initRenderer(canvasId: string): void {
   const ctx = canvas.getContext('2d');
   if (!ctx) return;
 
-  const keyStep = 20;
+  // J-23: a held key crosses the whole court in this time, on every screen
+  const KEY_CROSSING_MS = 625;
+  // A very long gap between frames (a stalled page) must not throw the bumper across the court
+  const MAX_KEY_FRAME_MS = 100;
+  const LEFT_KEYS = ['ArrowLeft', 'KeyA'];
+  const RIGHT_KEYS = ['ArrowRight', 'KeyD'];
+  // Keys that are down now, and keys pressed since the last frame (which may already be up again)
+  const heldKeys = new Set<string>();
+  const pressedKeys = new Set<string>();
 
   let gameOver = false;
   let isWin = false;
@@ -532,6 +540,20 @@ export function initRenderer(canvasId: string): void {
     }
   }
 
+  // ─── J-23: Keyboard movement ───────────────────────────────────────────────
+
+  function moveByKeys(dt: number): void {
+    const isDown = (code: string) => heldKeys.has(code) || pressedKeys.has(code);
+    const direction = (RIGHT_KEYS.some(isDown) ? 1 : 0) - (LEFT_KEYS.some(isDown) ? 1 : 0);
+    pressedKeys.clear();
+    if (direction === 0) return;
+
+    const bp = state.playerBumper;
+    const travel = state.canvasWidth - bp.width;
+    const distance = (travel / KEY_CROSSING_MS) * Math.min(dt, MAX_KEY_FRAME_MS);
+    bp.x = Math.max(0, Math.min(travel, bp.x + direction * distance));
+  }
+
   // ─── Reset ─────────────────────────────────────────────────────────────────
 
   function resetGame(): void {
@@ -622,6 +644,7 @@ export function initRenderer(canvasId: string): void {
       : (performance.now() - gameStartTime);
 
     if (gameOver) {
+      pressedKeys.clear();
       draw(currentElapsed);
       requestAnimationFrame(gameLoop);
       return;
@@ -690,6 +713,7 @@ export function initRenderer(canvasId: string): void {
     }
     // ────────────────────────────────────────────────────────────────────────
 
+    moveByKeys(dt);
     moveComputerBumper(state);
 
     if (state.ball.active) {
@@ -740,16 +764,20 @@ export function initRenderer(canvasId: string): void {
   draw(0);
   requestAnimationFrame(gameLoop);
 
+  // J-23: the key events only record which keys are down; the game loop moves the bumper,
+  // so the computer's repeated keydown events change nothing.
   window.addEventListener('keydown', (e: KeyboardEvent) => {
-    if (gameOver) return;
-    if (e.code === 'ArrowLeft' || e.code === 'KeyA') {
-      state.playerBumper.x = Math.max(0, state.playerBumper.x - keyStep);
-    } else if (e.code === 'ArrowRight' || e.code === 'KeyD') {
-      state.playerBumper.x = Math.min(
-        state.canvasWidth - state.playerBumper.width,
-        state.playerBumper.x + keyStep
-      );
-    }
+    if (!LEFT_KEYS.includes(e.code) && !RIGHT_KEYS.includes(e.code)) return;
+    if (!e.repeat) pressedKeys.add(e.code);
+    heldKeys.add(e.code);
+  });
+  window.addEventListener('keyup', (e: KeyboardEvent) => {
+    heldKeys.delete(e.code);
+  });
+  // A key let go while the window is not in front sends no keyup
+  window.addEventListener('blur', () => {
+    heldKeys.clear();
+    pressedKeys.clear();
   });
 
   let touchStartX: number | null = null;
