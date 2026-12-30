@@ -10,23 +10,54 @@ import { applyObstacleCollision } from './obstacleCollision.ts';
 // where dt is the actual ms between frames.
 // data-ball-vy always reports the px-per-1/60s value regardless of actual Hz.
 
+// J-22: The canvas is sized to fit the viewport at a 2:3 ratio, touching two
+// opposite edges within 2px. On resize the canvas resizes but all logical
+// game-state coordinates (ball, bumpers, obstacles) stay in the fixed
+// 400×600 coordinate space; only the CSS size / scale changes.
+
 export function initRenderer(canvasId: string): void {
   const canvas = document.createElement('canvas');
   canvas.id = canvasId;
+  // Fixed logical dimensions
   canvas.width = 400;
   canvas.height = 600;
   canvas.style.display = 'block';
-  canvas.style.margin = '0 auto';
   canvas.style.background = '#000';
   canvas.style.position = 'relative';
   canvas.style.zIndex = '20';
   document.body.appendChild(canvas);
 
+  // J-22: resize the canvas CSS size (not its logical pixel size) so it fills
+  // the viewport at exactly 2:3, touching two opposite edges.
+  function fitCanvas(): void {
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+    // Target ratio: 2 wide : 3 tall  → width/height = 2/3
+    // If vw/vh < 2/3 → constrained by width; else constrained by height.
+    let cssW: number, cssH: number;
+    if (vw / vh < 2 / 3) {
+      // Portrait-ish: width is the limiting dimension → touch left+right edges
+      cssW = vw;
+      cssH = vw * (3 / 2);
+    } else {
+      // Landscape-ish: height is the limiting dimension → touch top+bottom edges
+      cssH = vh;
+      cssW = vh * (2 / 3);
+    }
+    canvas.style.width  = cssW + 'px';
+    canvas.style.height = cssH + 'px';
+    // Centre via absolute positioning
+    canvas.style.position = 'absolute';
+    canvas.style.left = Math.round((vw - cssW) / 2) + 'px';
+    canvas.style.top  = Math.round((vh - cssH) / 2) + 'px';
+  }
+
+  fitCanvas();
+  window.addEventListener('resize', fitCanvas);
+
   const state: GameState = createInitialState(canvas.width, canvas.height);
   const ctx = canvas.getContext('2d');
   if (!ctx) return;
-
-  const keyStep = 20;
 
   let gameOver = false;
   let isWin = false;
@@ -41,24 +72,14 @@ export function initRenderer(canvasId: string): void {
   let activeObstacleCount = 0;
 
   // ─── J-18: Speed uses px per 1/60 s ("frame units") ─────────────────────────
-  // canvas height / (3 * 60) gives ~3 seconds top-to-bottom at 60 fps
   const FRAME_MS = 1000 / 60; // 16.667 ms
 
-  // Starting vertical speed: canvas crosses in ~3 seconds (between 2.7 and 3.3s)
-  // Using exactly 3.0 seconds: speed = canvasH / (3.0 * 60)
   const BASE_SPEED_PER_FRAME = canvas.height / (3.0 * 60); // px per frame@60Hz
-
-  // After 100s the speed should be 1.9–2.1× the starting speed.
-  // With 5 equal steps, ratio after 5 steps = (1 + 5*k).
-  // We want 1 + 5*k ≈ 2.0, so k = 0.2 → each step adds 20% of initial speed.
-  const SPEED_STEP = BASE_SPEED_PER_FRAME * 0.2; // equal absolute increment
+  const SPEED_STEP = BASE_SPEED_PER_FRAME * 0.2;
 
   const RAMP_STEP_MS = 20_000;
   const RAMP_STEPS = 5;
 
-  // The ramp multiplier for a given level:
-  // level 0: BASE_SPEED_PER_FRAME
-  // level n: BASE_SPEED_PER_FRAME + n * SPEED_STEP
   function speedForLevel(level: number): number {
     return BASE_SPEED_PER_FRAME + level * SPEED_STEP;
   }
@@ -71,10 +92,8 @@ export function initRenderer(canvasId: string): void {
   let currentRampLevel = 0;
   let initialSpeedSeeded = false;
 
-  // J-17: constant computer speed
   const COMPUTER_SPEED_CONSTANT = BASE_SPEED_PER_FRAME * 1.5;
 
-  // last frame time for delta-time physics
   let lastFrameTime: number | null = null;
 
   // ─── Test hooks ────────────────────────────────────────────────────────────
@@ -88,7 +107,6 @@ export function initRenderer(canvasId: string): void {
   ) => {
     state.ball.x = x;
     state.ball.y = y;
-    // vx/vy given in px/frame@60Hz
     state.ball.vx = vx;
     state.ball.vy = vy;
     state.ball.active = true;
@@ -352,11 +370,7 @@ export function initRenderer(canvasId: string): void {
 
   let respawnTimer: ReturnType<typeof setTimeout> | null = null;
   let lostSpeed = 0;
-
-  // ─── J-18: When spawning after life loss, preserve the current vertical
-  // speed level (by keeping lostSpeed, which is set before level adjustment)
-  // We need to remember the VERTICAL speed (vy) at the moment of loss.
-  let lostVy = 0; // vertical speed (px/frame) at moment of life loss
+  let lostVy = 0;
 
   function spawnBall(vy: number): void {
     state.ball.x = state.canvasWidth / 2;
@@ -368,8 +382,7 @@ export function initRenderer(canvasId: string): void {
 
   function handlePlayerBumperCollision(b: Ball): void {
     const bp = state.playerBumper;
-    // J-18: preserve vertical speed (|vy|), only change direction/vx
-    const vertSpeed = Math.abs(b.vy); // vertical speed in px/frame
+    const vertSpeed = Math.abs(b.vy);
 
     const hitX = Math.max(bp.x, Math.min(bp.x + bp.width, b.x));
     const bumperCentreX = bp.x + bp.width / 2;
@@ -379,12 +392,6 @@ export function initRenderer(canvasId: string): void {
     const angleDeg = computeBounceAngle(offsetFraction);
     const angleRad = (angleDeg * Math.PI) / 180;
 
-    // Reconstruct velocity using the full speed (maintaining angle)
-    // but ensure |vy| is preserved from the incoming vertSpeed.
-    // The total speed might differ if angle changed, but vertSpeed is fixed.
-    // vy_new = -vertSpeed * cos(angle), vx_new = vertSpeed / cos(angle) * sin(angle)
-    // But we want |vy_new| = vertSpeed regardless of angle.
-    // vx_new = vertSpeed * tan(angleRad), vy_new = -vertSpeed
     b.vx = vertSpeed * Math.sin(angleRad) / Math.abs(Math.cos(angleRad));
     b.vy = -vertSpeed;
     b.y = bp.y - b.radius - 1;
@@ -401,7 +408,6 @@ export function initRenderer(canvasId: string): void {
 
   function handleComputerBumperCollision(b: Ball): void {
     const cp = state.computerBumper;
-    // J-18: preserve vertical speed (|vy|)
     const vertSpeed = Math.abs(b.vy);
 
     const hitX = Math.max(cp.x, Math.min(cp.x + cp.width, b.x));
@@ -413,7 +419,7 @@ export function initRenderer(canvasId: string): void {
     const angleRad = (angleDeg * Math.PI) / 180;
 
     b.vx = vertSpeed * Math.sin(angleRad) / Math.abs(Math.cos(angleRad));
-    b.vy = vertSpeed; // positive = downward after computer bumper bounce
+    b.vy = vertSpeed;
     b.y = cp.y + cp.height + b.radius + 1;
   }
 
@@ -435,9 +441,6 @@ export function initRenderer(canvasId: string): void {
   }
 
   function handleObstacleCollision(b: Ball, currentElapsedMs: number): void {
-    // J-18: preserve the vertical speed (|vy|) through the obstacle collision.
-    // We pass the velocity to applyObstacleCollision but then override |vy|
-    // to equal the incoming |vy|.
     const incomingVy = Math.abs(b.vy);
 
     const ballCount = (state.ball.active ? 1 : 0) + (state.ball2.active ? 1 : 0);
@@ -450,22 +453,16 @@ export function initRenderer(canvasId: string): void {
       random: Math.random,
     });
 
-    // Preserve vertical speed: rescale vy to match incomingVy, adjust vx accordingly
-    // We keep the direction (sign) of vy but fix the magnitude.
     const newVySign = result.vy >= 0 ? 1 : -1;
     const newVy = newVySign * incomingVy;
     const newVxSign = result.vx >= 0 ? 1 : -1;
     const newVxMag = Math.abs(result.vx);
-    // Rescale vx to preserve the angle ratio from the result, but with fixed |vy|
-    // The original result speed = sqrt(result.vx² + result.vy²)
-    // We want new |vy| = incomingVy, keep vx direction
     b.vx = newVxSign * newVxMag;
     b.vy = newVy;
 
     if (result.split && !state.ball2.active && ballCount < 2) {
       state.ball2.x = b.x;
       state.ball2.y = b.y;
-      // For split ball, also preserve vertical speed
       const sv = result.splitVy !== undefined ? result.splitVy : -result.vy;
       const svSign = sv >= 0 ? 1 : -1;
       const svx = result.splitVx !== undefined ? result.splitVx : result.vx;
@@ -481,38 +478,30 @@ export function initRenderer(canvasId: string): void {
   function updateBall(b: Ball, dt: number, currentElapsedMs: number): void {
     if (!b.active) return;
 
-    // J-14/J-18: Move by vx * (dt/FRAME_MS) and vy * (dt/FRAME_MS)
-    // so that at exactly 60 Hz, movement = vx (px per frame)
     const scale = dt / FRAME_MS;
     b.x += b.vx * scale;
     b.y += b.vy * scale;
 
-    // Bounce off left wall
     if (b.x - b.radius < 0) {
       b.x = b.radius;
       b.vx = -b.vx;
     }
-    // Bounce off right wall
     if (b.x + b.radius > state.canvasWidth) {
       b.x = state.canvasWidth - b.radius;
       b.vx = -b.vx;
     }
-    // Bounce off top wall
     if (b.y - b.radius < 0) {
       b.y = b.radius;
       b.vy = -b.vy;
     }
 
-    // Computer bumper collision (ball moving upward)
     if (b.vy < 0 && checkComputerBumperCollision(b)) {
       handleComputerBumperCollision(b);
     }
-    // Player bumper collision (ball moving downward)
     if (b.vy > 0 && checkPlayerBumperCollision(b)) {
       handlePlayerBumperCollision(b);
     }
 
-    // Obstacle collisions
     for (let i = 0; i < activeObstacleCount; i++) {
       const o = obstaclePositions[i];
       if (checkObstacleCollision(b, o)) {
@@ -552,7 +541,6 @@ export function initRenderer(canvasId: string): void {
     gameStartTime = performance.now();
     lastFrameTime = null;
 
-    // J-18: reset ramp level
     currentRampLevel = 0;
     initialSpeedSeeded = false;
     lostSpeed = 0;
@@ -610,10 +598,30 @@ export function initRenderer(canvasId: string): void {
     return 0;
   }
 
+  // ─── J-23: Continuous bumper movement ─────────────────────────────────────
+  // Track which keys are currently held. Movement happens every frame.
+  const keysHeld = new Set<string>();
+
+  // Bumper speed: crosses the full court (400 - 80 = 320 px) in 0.6 s = 36 frames
+  // 320 / 36 ≈ 8.9 px per frame@60Hz
+  const BUMPER_SPEED_PX_PER_FRAME = (canvas.width - state.playerBumper.width) / 36;
+
+  window.addEventListener('keydown', (e: KeyboardEvent) => {
+    if (gameOver) return;
+    if (e.repeat) return; // ignore auto-repeat — we track held state ourselves
+    const code = e.code;
+    if (code === 'ArrowLeft' || code === 'KeyA' || code === 'ArrowRight' || code === 'KeyD') {
+      keysHeld.add(code);
+    }
+  });
+
+  window.addEventListener('keyup', (e: KeyboardEvent) => {
+    keysHeld.delete(e.code);
+  });
+
   // ─── Game loop ─────────────────────────────────────────────────────────────
 
   function gameLoop(rafTimestamp: number): void {
-    // Delta time in ms
     const dt = lastFrameTime !== null ? rafTimestamp - lastFrameTime : FRAME_MS;
     lastFrameTime = rafTimestamp;
 
@@ -625,6 +633,22 @@ export function initRenderer(canvasId: string): void {
       draw(currentElapsed);
       requestAnimationFrame(gameLoop);
       return;
+    }
+
+    // J-23: move bumper each frame based on held keys
+    const leftHeld  = keysHeld.has('ArrowLeft')  || keysHeld.has('KeyA');
+    const rightHeld = keysHeld.has('ArrowRight') || keysHeld.has('KeyD');
+    if (leftHeld !== rightHeld) {
+      const scale = dt / FRAME_MS;
+      const delta = BUMPER_SPEED_PX_PER_FRAME * scale;
+      if (leftHeld) {
+        state.playerBumper.x = Math.max(0, state.playerBumper.x - delta);
+      } else {
+        state.playerBumper.x = Math.min(
+          state.canvasWidth - state.playerBumper.width,
+          state.playerBumper.x + delta
+        );
+      }
     }
 
     timer++;
@@ -650,20 +674,16 @@ export function initRenderer(canvasId: string): void {
       return;
     }
 
-    // Obstacle count
     activeObstacleCount = computeObstacleCount(currentElapsed);
 
     // ─── J-18: Speed ramp by elapsed time ──────────────────────────────────
     const targetLevel = rampLevel(currentElapsed);
 
     if (!initialSpeedSeeded) {
-      // Set initial speed for ball (regardless of what createInitialState set)
-      const targetVy = speedForLevel(0); // BASE_SPEED_PER_FRAME
+      const targetVy = speedForLevel(0);
       if (state.ball.active) {
-        // Keep direction, just set |vy| = targetVy, adjust vx proportionally
         const curSpeed = Math.sqrt(state.ball.vx * state.ball.vx + state.ball.vy * state.ball.vy);
         if (curSpeed > 0) {
-          // Scale so that |vy| = targetVy
           state.ball.vx = state.ball.vx * (targetVy / Math.abs(state.ball.vy !== 0 ? state.ball.vy : curSpeed));
           state.ball.vy = state.ball.vy > 0 ? targetVy : -targetVy;
         } else {
@@ -674,10 +694,8 @@ export function initRenderer(canvasId: string): void {
       initialSpeedSeeded = true;
       currentRampLevel = targetLevel;
     } else if (targetLevel !== currentRampLevel) {
-      // Advance one level at a time
       const newLevel = targetLevel;
       const speedDelta = (newLevel - currentRampLevel) * SPEED_STEP;
-      // Apply to both balls: add speedDelta to |vy|, preserve sign and vx
       if (state.ball.active) {
         const sign = state.ball.vy >= 0 ? 1 : -1;
         state.ball.vy = sign * (Math.abs(state.ball.vy) + speedDelta);
@@ -698,7 +716,6 @@ export function initRenderer(canvasId: string): void {
 
     let livesLostThisTick = 0;
     if (state.ball.active && state.ball.y - state.ball.radius > state.canvasHeight) {
-      // J-18: record the vertical speed at moment of loss (after ramp applied)
       lostVy = Math.abs(state.ball.vy);
       lostSpeed = Math.sqrt(state.ball.vx * state.ball.vx + state.ball.vy * state.ball.vy);
       state.ball.active = false;
@@ -720,7 +737,6 @@ export function initRenderer(canvasId: string): void {
         triggerGameOver(currentElapsed, false);
       } else {
         if (!state.ball.active) {
-          // J-18: use the vertical speed at the time of loss
           const capturedVy = lostVy > 0 ? lostVy : speedForLevel(currentRampLevel);
           respawnTimer = setTimeout(() => {
             respawnTimer = null;
@@ -739,18 +755,6 @@ export function initRenderer(canvasId: string): void {
   updateObstacleAttrs();
   draw(0);
   requestAnimationFrame(gameLoop);
-
-  window.addEventListener('keydown', (e: KeyboardEvent) => {
-    if (gameOver) return;
-    if (e.code === 'ArrowLeft' || e.code === 'KeyA') {
-      state.playerBumper.x = Math.max(0, state.playerBumper.x - keyStep);
-    } else if (e.code === 'ArrowRight' || e.code === 'KeyD') {
-      state.playerBumper.x = Math.min(
-        state.canvasWidth - state.playerBumper.width,
-        state.playerBumper.x + keyStep
-      );
-    }
-  });
 
   let touchStartX: number | null = null;
   canvas.addEventListener('touchstart', (e: TouchEvent) => {
